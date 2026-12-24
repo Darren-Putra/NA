@@ -1,0 +1,524 @@
+{
+  "project": "Economic Ops AI Agent",
+  "branchName": "ralph/economic-ops-ai-agent",
+  "description": "MVP Next.js 16 (App Router, TS, Tailwind v4) app with a Gemini AI agent that extracts supplier pricelists and income notebook photos into Supabase, with fuzzy product matching, price anomaly detection, human-in-the-loop review, and admin tools. UI in Bahasa Indonesia. Read AGENTS.md and node_modules/next/dist/docs/ before coding; route protection lives in src/proxy.ts (middleware.ts is deprecated in this Next.js version). Full spec: tasks/prd-economic-ops-ai-agent.md",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Install dependencies and env template",
+      "description": "As a developer, I need the required packages and an env template so the project can connect to Supabase and Gemini.",
+      "acceptanceCriteria": [
+        "Installed: @supabase/supabase-js, @supabase/ssr, @google/genai, zod, lucide-react (in package.json dependencies)",
+        ".env.example exists with exactly: NEXT_PUBLIC_SUPABASE_URL=, NEXT_PUBLIC_SUPABASE_ANON_KEY=, SUPABASE_SERVICE_ROLE_KEY=, GEMINI_API_KEY=, GEMINI_MODEL=gemini-2.5-flash",
+        ".env.local is listed in .gitignore",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "Installed @supabase/supabase-js, @supabase/ssr, @google/genai, zod, lucide-react; created .env.example; verified .env* in .gitignore; typecheck passed."
+    },
+    {
+      "id": "US-002",
+      "title": "Create database tables in supabase/schema.sql",
+      "description": "As a developer, I need a single SQL file to paste into the Supabase SQL Editor that creates every table.",
+      "acceptanceCriteria": [
+        "supabase/schema.sql creates profiles, stores, products, price_entries, income_logs, income_items, ai_logs, ai_settings with the columns/types/defaults from section 7 of tasks/prd-economic-ops-ai-agent.md",
+        "Enum-like fields (role, status, endpoint) use CHECK constraints",
+        "income_items.income_log_id uses ON DELETE CASCADE; product_id FKs use ON DELETE SET NULL",
+        "Indexes on price_entries(product_id), price_entries(store_id), income_items(income_log_id), income_logs(date), and a GIN index on products.aliases",
+        "Uses create table if not exists",
+        "ai_settings has id int default 1 with check (id = 1) and a seed row (default Indonesian prompts, fuzzy_threshold 0.7, price_anomaly_percent 35) using on conflict do nothing",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": true,
+      "notes": "Created idempotent supabase/schema.sql with all 8 tables, CHECK constraints, ON DELETE CASCADE/SET NULL FKs, 5 indexes including GIN on products.aliases, and ai_settings seed row."
+    },
+    {
+      "id": "US-003",
+      "title": "Add signup trigger and is_admin helper to schema",
+      "description": "As a new user, I want a profile created automatically when I register so I can use the app right away.",
+      "acceptanceCriteria": [
+        "Function handle_new_user() (security definer, set search_path = public) inserts into profiles (id, full_name from raw_user_meta_data->>'full_name') with role 'user' and is_active true",
+        "Trigger on_auth_user_created runs after insert on auth.users (drop trigger if exists first)",
+        "Function is_admin() (security definer, stable) returns true when the current user's profile has role = 'admin' and is_active = true",
+        "Typecheck passes"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "Added handle_new_user() trigger function, on_auth_user_created trigger on auth.users, and stable security-definer is_admin() helper in supabase/schema.sql."
+    },
+    {
+      "id": "US-004",
+      "title": "Add RLS policies and uploads bucket to schema",
+      "description": "As the system owner, I want basic Row Level Security so users only change what they are allowed to change.",
+      "acceptanceCriteria": [
+        "RLS enabled on all 8 tables; each policy is preceded by drop policy if exists",
+        "profiles: users select/update their own row; a trigger or policy check prevents a non-admin from changing their own role or is_active; admins select/update all",
+        "stores, products: authenticated users select/insert/update; only is_admin() can delete",
+        "price_entries, income_logs: authenticated users select all; insert requires created_by = auth.uid(); update/delete allowed when created_by = auth.uid() OR is_admin()",
+        "income_items: access follows the parent income_logs row via an exists subquery",
+        "ai_logs: users insert and select their own rows; admins select all",
+        "ai_settings: authenticated users select; only is_admin() can update",
+        "insert into storage.buckets (id, name, public) values ('uploads','uploads', false) on conflict do nothing, plus storage.objects policies letting authenticated users upload and read in bucket uploads",
+        "Typecheck passes"
+      ],
+      "priority": 4,
+      "passes": true,
+      "notes": "Enabled RLS on all 8 tables with idempotent drop/create policies, profile privilege-escalation trigger, uploads bucket insert, and storage.objects policies."
+    },
+    {
+      "id": "US-005",
+      "title": "Shared types and Supabase client helpers",
+      "description": "As a developer, I need Supabase clients for browser, server, and proxy that never crash at build time.",
+      "acceptanceCriteria": [
+        "src/lib/types.ts defines TypeScript types for all 8 tables",
+        "src/lib/supabase/client.ts (createBrowserClient), src/lib/supabase/server.ts (createServerClient with await cookies() and getAll/setAll), src/lib/supabase/admin.ts (service role, server-only)",
+        "All clients are created inside functions, never at module top level",
+        "Missing env vars throw a clear error only when called at runtime, not during next build",
+        "Typecheck passes"
+      ],
+      "priority": 5,
+      "passes": true,
+      "notes": "Created src/lib/types.ts and lazy Supabase client helpers (client.ts, server.ts, admin.ts) that only check env vars at runtime."
+    },
+    {
+      "id": "US-006",
+      "title": "Auth helpers: getCurrentProfile and requireAdmin",
+      "description": "As a developer, I need reusable helpers for authentication and admin checks in route handlers and pages.",
+      "acceptanceCriteria": [
+        "src/lib/auth.ts exports getCurrentProfile() returning { user, profile } or null",
+        "Exports requireUser() returning the profile, or a NextResponse 401 when not logged in / 403 when is_active is false",
+        "Exports requireAdmin() returning 401 if not logged in and 403 if role !== 'admin' or is_active is false",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": true,
+      "notes": "Created src/lib/auth.ts exporting getCurrentProfile, requireUser, and requireAdmin with 401/403 Indonesian responses."
+    },
+    {
+      "id": "US-007",
+      "title": "Gemini structured-output helper",
+      "description": "As a developer, I need one wrapper for Gemini structured-output calls.",
+      "acceptanceCriteria": [
+        "src/lib/gemini.ts exports lazy getGemini() and generateStructured({ prompt, schema, image? }) using @google/genai ai.models.generateContent",
+        "Uses responseMimeType 'application/json' and a JSON schema (check the current SDK docs for the exact config field)",
+        "Model is read from GEMINI_MODEL, falling back to gemini-2.5-flash",
+        "Images are sent as inlineData base64 parts with the correct mimeType",
+        "Returns { data: unknown, latency_ms, model }",
+        "Typecheck passes"
+      ],
+      "priority": 7,
+      "passes": true,
+      "notes": "Created src/lib/gemini.ts with lazy getGemini() and generateStructured() using @google/genai responseJsonSchema and inlineData image support."
+    },
+    {
+      "id": "US-008",
+      "title": "String matcher library",
+      "description": "As a developer, I need lightweight string matching so raw AI names map to master data without heavy libraries.",
+      "acceptanceCriteria": [
+        "src/lib/matcher.ts exports normalize(str): lowercase, trim, collapse whitespace, strip punctuation",
+        "Exports diceSimilarity(a, b) and levenshteinRatio(a, b), both returning 0-1",
+        "Exports matchProduct(raw, products, threshold) returning { product_id, product_name, match_type: 'exact'|'alias'|'fuzzy'|'none', score }",
+        "Match order: exact name, then exact alias, then best fuzzy score across name and aliases >= threshold, else none",
+        "Exports matchStore(raw, stores, threshold) with the same contract (match_type exact|fuzzy|none)",
+        "Pure functions with no I/O",
+        "Typecheck passes"
+      ],
+      "priority": 8,
+      "passes": true,
+      "notes": "Created pure string matcher src/lib/matcher.ts with normalize, diceSimilarity, levenshteinRatio, matchProduct, and matchStore."
+    },
+    {
+      "id": "US-009",
+      "title": "AI settings loader and ai_logs writer",
+      "description": "As a developer, I need shared helpers to read AI settings with fallbacks and record each AI call.",
+      "acceptanceCriteria": [
+        "src/lib/ai-settings.ts exports DEFAULT_AI_SETTINGS and getAiSettings(supabase), which returns the row id=1 or the defaults if it is missing or errors",
+        "src/lib/ai-log.ts exports logAiCall(supabase, { user_id, endpoint, model, status, error_message?, items_extracted, latency_ms }) returning the inserted id (null on failure, never throws)",
+        "Typecheck passes"
+      ],
+      "priority": 9,
+      "passes": true,
+      "notes": "Created src/lib/ai-settings.ts (DEFAULT_AI_SETTINGS, getAiSettings) and src/lib/ai-log.ts (logAiCall)."
+    },
+    {
+      "id": "US-010",
+      "title": "POST /api/agent/extract-pricelist",
+      "description": "As a user, I want to send pricelist text or a photo and get a structured, matched, anomaly-checked preview.",
+      "acceptanceCriteria": [
+        "Accepts multipart/form-data with text and/or file (jpeg/png/webp, max 8 MB); 400 if neither is sent",
+        "Requires an active user (requireUser)",
+        "Uses pricelist_prompt, fuzzy_threshold, price_anomaly_percent from getAiSettings",
+        "Gemini schema { store_name, location, contact, items: [{ product_name, price, unit }] }; validated with Zod",
+        "Matches the store via matchStore and items via matchProduct",
+        "For matched products, computes the average historical price_entries.price; if |new-avg|/avg*100 > price_anomaly_percent, sets is_price_anomaly true and an Indonesian anomaly_note (e.g. 'Harga 45% lebih tinggi dari rata-rata (Rp 12.000)')",
+        "Writes one ai_logs row (endpoint extract_pricelist) on success or error",
+        "Returns { ai_log_id, store: { name, location, contact, matched_store_id, match_type }, items: [{ raw_product_name, price, unit, product_id, matched_product_name, match_type, score, is_price_anomaly, anomaly_note, avg_price }] }",
+        "Does NOT write to stores or price_entries",
+        "AI/validation failure returns 502 with an Indonesian message",
+        "Typecheck passes"
+      ],
+      "priority": 10,
+      "passes": true,
+      "notes": "Implemented POST /api/agent/extract-pricelist with multipart validation, Gemini structured output, Zod validation, store/product matching, historical price anomaly detection, and ai_logs recording."
+    },
+    {
+      "id": "US-011",
+      "title": "POST /api/agent/extract-income",
+      "description": "As a user, I want to upload a notebook photo and get structured income data with product matching.",
+      "acceptanceCriteria": [
+        "Accepts multipart/form-data with file (image, max 8 MB); requires an active user",
+        "Uploads to bucket uploads at income/{user_id}/{timestamp}-{filename} and returns a signed URL (1 hour) as image_url plus image_path",
+        "If the upload fails, image_url is a data: base64 URL and the response includes storage_warning \"Bucket 'uploads' belum tersedia. Foto tidak tersimpan permanen.\"",
+        "Gemini Vision schema { date (YYYY-MM-DD|null), raw_text, total_amount, items: [{ raw_item_name, qty, unit_price, subtotal }] }; validated with Zod",
+        "Each item is matched with matchProduct using fuzzy_threshold; no match means is_unknown_product true and product_id null",
+        "Writes an ai_logs row (endpoint extract_income)",
+        "Returns { ai_log_id, image_url, image_path?, storage_warning?, date, raw_text, total_amount, items: [...with product_id, matched_product_name, match_type, score, is_unknown_product] }",
+        "Does not write to income_logs",
+        "Typecheck passes"
+      ],
+      "priority": 11,
+      "passes": true,
+      "notes": "Implemented POST /api/agent/extract-income with uploads bucket signed URL + base64 fallback warning, Gemini Vision structured output, Zod validation, product matching, and ai_logs recording."
+    },
+    {
+      "id": "US-012",
+      "title": "POST /api/pricelist/commit",
+      "description": "As a user, I want to save my verified pricelist.",
+      "acceptanceCriteria": [
+        "Body { ai_log_id?, edited_count?, store: { id?, name, location, contact }, items: [{ product_id?, raw_product_name, price, unit, is_price_anomaly, anomaly_note }] } validated with Zod",
+        "If store.id is missing, reuses a store whose normalized name matches exactly, otherwise inserts a new store",
+        "Inserts price_entries with created_by = user id and recorded_at = now(); status 'needs_review' if anomaly or no product_id, else 'verified'",
+        "If ai_log_id is given, updates ai_logs.items_edited = edited_count",
+        "Returns { store_id, inserted }",
+        "Typecheck passes"
+      ],
+      "priority": 12,
+      "passes": true,
+      "notes": "Implemented POST /api/pricelist/commit with store reuse/creation, price_entries insertion with anomaly/unmatched status logic, and ai_logs.items_edited update."
+    },
+    {
+      "id": "US-013",
+      "title": "POST /api/income/commit",
+      "description": "As a user, I want to save my verified income record with an audit trail.",
+      "acceptanceCriteria": [
+        "Body { ai_log_id?, image_url, date, raw_text, total_amount, ai_original_json, items: [...] } validated with Zod",
+        "Inserts income_logs with created_by, ai_original_json stored unmodified, and status 'needs_review' if any item is_unknown_product or sum(subtotal) != total_amount, else 'verified'",
+        "Inserts income_items; on failure deletes the parent log",
+        "Computes items_edited server-side by comparing items by index with ai_original_json.items (changes in name/qty/unit_price/subtotal, plus added or removed rows) and updates ai_logs.items_edited",
+        "Returns { income_log_id, status, items_edited }",
+        "Typecheck passes"
+      ],
+      "priority": 13,
+      "passes": true,
+      "notes": "Implemented POST /api/income/commit with unmodified ai_original_json, manual rollback on item insert failure, server-side items_edited diffing, and ai_logs update."
+    },
+    {
+      "id": "US-014",
+      "title": "POST /api/products/quick-resolve",
+      "description": "As a user, I want to fix an unknown product right from the preview table.",
+      "acceptanceCriteria": [
+        "Zod discriminated union: { mode: 'create', name, unit, default_price?, raw_item_name } or { mode: 'alias', product_id, raw_item_name }",
+        "create: inserts a product; aliases include raw_item_name if it differs from name after normalize()",
+        "alias: appends raw_item_name to aliases with no duplicates (compared after normalize())",
+        "Returns { product: { id, name, unit, aliases } }",
+        "Typecheck passes"
+      ],
+      "priority": 14,
+      "passes": true,
+      "notes": "Implemented POST /api/products/quick-resolve with Zod discriminated union for create and alias modes with normalized deduplication."
+    },
+    {
+      "id": "US-015",
+      "title": "Master data CRUD endpoints",
+      "description": "As a user, I need APIs to add and edit products and stores.",
+      "acceptanceCriteria": [
+        "POST /api/products and PATCH /api/products/[id] (name, aliases, unit, default_price) with Zod validation",
+        "POST /api/stores and PATCH /api/stores/[id] (name, location, contact) with Zod validation",
+        "Route params are awaited (params is a Promise in this Next.js version)",
+        "Typecheck passes"
+      ],
+      "priority": 15,
+      "passes": true,
+      "notes": "Implemented GET/POST /api/products, PATCH /api/products/[id], GET/POST /api/stores, and PATCH /api/stores/[id] with Zod validation and awaited params."
+    },
+    {
+      "id": "US-016",
+      "title": "Own-entry edit and delete endpoints",
+      "description": "As a user, I want to edit or delete my own saved entries at any time.",
+      "acceptanceCriteria": [
+        "PATCH and DELETE /api/price-entries/[id] and /api/income/[id]",
+        "Return 403 unless created_by = current user or the caller is admin",
+        "Income PATCH can replace items (delete + reinsert) and sets edited_by = current user",
+        "Typecheck passes"
+      ],
+      "priority": 16,
+      "passes": true,
+      "notes": "Implemented PATCH and DELETE for /api/price-entries/[id] and /api/income/[id] with owner-or-admin 403 enforcement, income item replacement, and edited_by tracking."
+    },
+    {
+      "id": "US-017",
+      "title": "PATCH /api/admin/settings and PATCH /api/admin/review/[id]",
+      "description": "As an admin, I want APIs to tune AI settings and approve review items.",
+      "acceptanceCriteria": [
+        "Both routes call requireAdmin() and return 401/403 on failure",
+        "settings: updates pricelist_prompt, income_prompt, fuzzy_threshold (0-1), price_anomaly_percent (1-500), and updated_at; Zod validated",
+        "review/[id]: body { type: 'income'|'price', status: 'verified'|'needs_review', updates? } sets status and optional field edits; sets edited_by for income",
+        "Typecheck passes"
+      ],
+      "priority": 17,
+      "passes": true,
+      "notes": "Implemented PATCH /api/admin/settings and PATCH /api/admin/review/[id] guarded by requireAdmin() with Zod validation."
+    },
+    {
+      "id": "US-018",
+      "title": "POST /api/admin/merge",
+      "description": "As an admin, I want to merge duplicate stores or products, moving their relations.",
+      "acceptanceCriteria": [
+        "requireAdmin(); body { type: 'store'|'product', source_id, target_id } with source_id != target_id",
+        "store: moves price_entries.store_id from source to target, then deletes the source",
+        "product: moves price_entries.product_id and income_items.product_id, merges the source name + aliases into the target's aliases (deduplicated), then deletes the source",
+        "Uses the service role client; returns { moved_price_entries, moved_income_items }",
+        "Typecheck passes"
+      ],
+      "priority": 18,
+      "passes": true,
+      "notes": "Implemented POST /api/admin/merge using service role client to migrate price_entries/income_items, deduplicate product aliases, and delete source records."
+    },
+    {
+      "id": "US-019",
+      "title": "Proxy route protection",
+      "description": "As the system, I need to refresh sessions and protect routes.",
+      "acceptanceCriteria": [
+        "src/lib/supabase/middleware.ts exports updateSession(request) using createServerClient with request/response cookies",
+        "src/proxy.ts (Next.js 16 convention; read node_modules/next/dist/docs/01-app/**/proxy.md) calls updateSession",
+        "Unauthenticated users are redirected to /login (excluding /login, /api, _next, and static assets)",
+        "Non-admins are redirected from /admin/* to /",
+        "Typecheck passes"
+      ],
+      "priority": 19,
+      "passes": true,
+      "notes": "Implemented src/lib/supabase/middleware.ts (updateSession) and src/proxy.ts (Next.js 16 proxy convention) protecting authenticated and /admin/* routes."
+    },
+    {
+      "id": "US-020",
+      "title": "Login and registration page",
+      "description": "As a visitor, I want to register and log in with email and password.",
+      "acceptanceCriteria": [
+        "/login has tabs 'Masuk' and 'Daftar' (Daftar has full name, email, password with min 6 characters)",
+        "Registration calls supabase.auth.signUp with full_name metadata and shows a message if email confirmation is required",
+        "Indonesian error messages (e.g. 'Email atau kata sandi salah')",
+        "After login, redirects to /; if the profile is_active is false, signs out and shows 'Akun Anda dinonaktifkan'",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 20,
+      "passes": true,
+      "notes": "Implemented /login with Masuk/Daftar tabs, full_name metadata signup, email confirmation info, inactive account sign-out check, and Indonesian error messages."
+    },
+    {
+      "id": "US-021",
+      "title": "Reusable UI components",
+      "description": "As a developer, I need shared UI primitives for consistent pages.",
+      "acceptanceCriteria": [
+        "src/components/ui/: Button, Badge (variants green/blue/amber/red/gray), Card, StatCard, Modal, EmptyState",
+        "src/lib/format.ts: formatRupiah (Intl id-ID IDR) and formatDate (id-ID)",
+        "Typecheck passes"
+      ],
+      "priority": 21,
+      "passes": true,
+      "notes": "Created src/components/ui/ primitives (Button, Badge, Card, StatCard, Modal, EmptyState) and src/lib/format.ts (formatRupiah, formatDate, formatDateTime)."
+    },
+    {
+      "id": "US-022",
+      "title": "App layout with role-aware sidebar",
+      "description": "As a user, I want clear navigation that shows admin menus only when I'm an admin.",
+      "acceptanceCriteria": [
+        "Authenticated route group layout: sidebar on desktop, hamburger drawer below 768px",
+        "User menu: Dasbor (/), Unggah Pricelist (/pricelist/upload), Pindai Pemasukan (/income/scan), Data Master (/master)",
+        "Admin section only when role = 'admin': Antrean Review, Master Admin, Log AI",
+        "Shows user name, role badge, and highlights the active route; logout button signs out and goes to /login",
+        "lucide-react icons; html lang='id'",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 22,
+      "passes": true,
+      "notes": "Created role-aware AppShell sidebar/mobile drawer in src/app/(app)/layout.tsx with user/admin nav sections, user badge, logout button, and html lang='id'."
+    },
+    {
+      "id": "US-023",
+      "title": "Dashboard summary cards and cheapest-price table",
+      "description": "As a user, I want a summary of income and the best prices.",
+      "acceptanceCriteria": [
+        "Cards: 'Pemasukan Hari Ini', 'Pemasukan Bulan Ini' (sum of income_logs.total_amount in Rupiah), 'Perlu Review' (count of needs_review income_logs + price_entries)",
+        "Table 'Harga Termurah per Produk': product, cheapest store, cheapest price, unit, highest price, store count, last updated (only entries with product_id)",
+        "Empty states with links to the upload pages",
+        "Page is dynamic (no build-time Supabase queries)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 23,
+      "passes": true,
+      "notes": "Implemented Dashboard summary cards (Pemasukan Hari Ini, Pemasukan Bulan Ini, Perlu Review), Harga Termurah per Produk table, empty states, and Suspense streaming."
+    },
+    {
+      "id": "US-024",
+      "title": "Dashboard 'Data Saya' list with edit and delete",
+      "description": "As a user, I want to see and manage my recent entries from the dashboard.",
+      "acceptanceCriteria": [
+        "'Data Saya' section lists the current user's latest 10 income_logs and 10 price_entries",
+        "Edit opens a modal that calls PATCH on /api/income/[id] or /api/price-entries/[id]",
+        "Hapus shows a confirmation dialog, then calls DELETE and refreshes",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 24,
+      "passes": true,
+      "notes": "Implemented Data Saya section on Dashboard listing latest 10 income_logs and 10 price_entries with edit modals (PATCH) and delete confirmation dialogs (DELETE)."
+    },
+    {
+      "id": "US-025",
+      "title": "Pricelist upload input and extraction",
+      "description": "As a user, I want to paste text or upload a pricelist image and run AI extraction.",
+      "acceptanceCriteria": [
+        "/pricelist/upload has tabs 'Tempel Teks' (textarea) and 'Unggah Gambar' (file input with image preview)",
+        "'Ekstrak dengan AI' button calls /api/agent/extract-pricelist, shows a loading state, and is disabled while running",
+        "Errors are shown in Indonesian",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 25,
+      "passes": true,
+      "notes": "Implemented /pricelist/upload with Tempel Teks and Unggah Gambar tabs, image preview, Ekstrak dengan AI loading state, and Indonesian error handling."
+    },
+    {
+      "id": "US-026",
+      "title": "Pricelist editable preview and save",
+      "description": "As a user, I want to review and edit the AI result before saving.",
+      "acceptanceCriteria": [
+        "Editable store fields (nama toko, lokasi, kontak) with a badge 'Toko cocok: X' or 'Toko baru'",
+        "Editable table: product (select from master products or keep raw name), price, unit, match badge, and a red 'Anomali harga' badge with anomaly_note as title/tooltip",
+        "Rows can be added and removed; edited rows are counted client-side",
+        "'Simpan ke Database' calls /api/pricelist/commit with edited_count, shows a success message, and resets the form",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 26,
+      "passes": true,
+      "notes": "Implemented editable store fields with match badge, editable items table with master product picker, match/anomaly badges, add/remove rows, client edited_count, and commit save."
+    },
+    {
+      "id": "US-027",
+      "title": "Income scan upload and split view",
+      "description": "As a user, I want to see the original photo next to the AI result so I can verify quickly.",
+      "acceptanceCriteria": [
+        "/income/scan: photo upload and an 'Ekstrak dengan AI' button calling /api/agent/extract-income",
+        "Split view on desktop (photo left, table right), stacked on mobile",
+        "Photo panel has zoom in / out / reset buttons (CSS transform scale) inside a scrollable container",
+        "Yellow warning banner when storage_warning is present",
+        "Editable date, total_amount, and items table (name, qty, unit price, subtotal auto = qty*price but editable); rows can be added and removed",
+        "Footer shows the sum of subtotals vs total_amount, with a warning when they differ",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 27,
+      "passes": true,
+      "notes": "Implemented /income/scan split view with zoomable/scrollable photo panel, storage_warning banner, editable date/total/items table, and subtotal vs total mismatch warning."
+    },
+    {
+      "id": "US-028",
+      "title": "Unknown product quick actions and income save",
+      "description": "As a user, I want to resolve unknown products inline and save the income record.",
+      "acceptanceCriteria": [
+        "Rows with is_unknown_product show an amber/red badge 'Produk tidak dikenal' and two buttons: 'Tambah Produk Baru' and 'Sambungkan sebagai Alias'",
+        "'Tambah Produk Baru' opens a modal (name prefilled, unit, default price) and calls quick-resolve mode create",
+        "'Sambungkan sebagai Alias' opens a modal with a searchable product select and calls quick-resolve mode alias",
+        "On success the row updates instantly (product_id set, is_unknown_product false, badge removed)",
+        "'Konfirmasi & Simpan' calls /api/income/commit with the original AI JSON and shows the resulting status",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 28,
+      "passes": true,
+      "notes": "Implemented inline unknown-product quick actions (Tambah Produk Baru and Sambungkan sebagai Alias modals) calling /api/products/quick-resolve and Konfirmasi & Simpan commit."
+    },
+    {
+      "id": "US-029",
+      "title": "User master data page",
+      "description": "As a user, I want to view and maintain products and stores.",
+      "acceptanceCriteria": [
+        "/master has tabs 'Produk' and 'Toko'",
+        "Products table: name, aliases (chips), unit, default price; Stores table: name, location, contact",
+        "Add/edit modal using the master data CRUD endpoints; client-side search filter",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 29,
+      "passes": true,
+      "notes": "Implemented /master with Produk and Toko tabs, alias chips, client-side search filter, and add/edit modals wired to CRUD endpoints."
+    },
+    {
+      "id": "US-030",
+      "title": "Admin review queue",
+      "description": "As an admin, I want one queue of everything that needs attention.",
+      "acceptanceCriteria": [
+        "/admin/review has tabs 'Pemasukan' and 'Harga'",
+        "Income queue: logs with status needs_review OR any item is_unknown_product",
+        "Price queue: entries with status needs_review OR is_price_anomaly OR product_id is null",
+        "Income detail shows the photo and a side-by-side audit view of ai_original_json vs current data, with changed fields highlighted",
+        "'Setujui / Verifikasi' calls PATCH /api/admin/review/[id] and removes the item from the queue",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 30,
+      "passes": true,
+      "notes": "Implemented /admin/review with Pemasukan and Harga tabs, side-by-side ai_original_json vs current audit modal with changed-field highlights, and Setujui / Verifikasi action."
+    },
+    {
+      "id": "US-031",
+      "title": "Admin master: merge duplicates and alias editor",
+      "description": "As an admin, I want to merge duplicates and edit aliases.",
+      "acceptanceCriteria": [
+        "/admin/master merge form: type (Toko/Produk), 'Sumber (akan dihapus)', 'Target (dipertahankan)', and a confirmation dialog describing the effect",
+        "Shows the result (number of rows moved) after calling /api/admin/merge",
+        "Per-product alias editor: chips with an x remove button, an input where Enter adds, and a Save button calling PATCH /api/products/[id]",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 31,
+      "passes": true,
+      "notes": "Implemented /admin/master with duplicate merge form (Toko/Produk) + confirmation modal showing moved row counts, and per-product alias chip editor with Enter-to-add and Save."
+    },
+    {
+      "id": "US-032",
+      "title": "Admin AI logs stats and settings form",
+      "description": "As an admin, I want to monitor AI quality and tune its configuration.",
+      "acceptanceCriteria": [
+        "/admin/ai-logs stat cards: total requests, success rate %, average latency ms, manual edit ratio (sum items_edited / sum items_extracted)",
+        "Table of the last 100 ai_logs: time, user, endpoint, model, status badge, items, edited, latency, error",
+        "Settings form: pricelist prompt, income prompt (textareas), fuzzy threshold (0-1 step 0.05), anomaly percent; saving calls PATCH /api/admin/settings and shows a success message",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 32,
+      "passes": true,
+      "notes": "Implemented /admin/ai-logs with 4 stat cards (total requests, success rate %, avg latency ms, manual edit ratio %), last 100 ai_logs table, and live AI settings form."
+    },
+    {
+      "id": "US-033",
+      "title": "Production build passes",
+      "description": "As a developer, I need a clean build and setup instructions.",
+      "acceptanceCriteria": [
+        "npm run build succeeds with no TypeScript or ESLint errors",
+        "Build succeeds with empty Supabase/Gemini env vars (lazy init verified)",
+        "README.md has a 'Setup' section: fill .env.local, run supabase/schema.sql, confirm the uploads bucket, register and then run update profiles set role='admin' for the first account",
+        "Typecheck passes"
+      ],
+      "priority": 33,
+      "passes": true,
+      "notes": "Verified npx tsc --noEmit, npm run lint, and npm run build all pass with empty .env.local (lazy init + Next.js 16 Cache Components PPR); added Setup section to README.md."
+    }
+  ]
+}
