@@ -1,0 +1,539 @@
+-- KasNiaga Ops - Database Schema (Multi-Toko per Pengguna)
+-- Skrip idempoten: aman dijalankan pada proyek baru maupun pembaruan dari skema lama.
+
+create extension if not exists pgcrypto;
+
+-- ============================================================================
+-- 1. TABLES
+-- ============================================================================
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text,
+  shop_name text,
+  role text not null default 'user' check (role in ('user', 'admin')),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- Supplier tempat pemilik toko membeli bahan mentah / kebutuhan
+create table if not exists public.stores (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid references public.profiles(id) on delete cascade,
+  name text not null,
+  location text,
+  contact text,
+  created_at timestamptz not null default now()
+);
+
+-- Produk yang dijual di toko milik pengguna beserta stok dan harga jualnya
+create table if not exists public.products (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid references public.profiles(id) on delete cascade,
+  name text not null,
+  aliases text[] not null default '{}',
+  unit text not null default 'pcs',
+  stock numeric not null default 0,
+  default_price numeric,
+  created_at timestamptz not null default now()
+);
+
+-- Catatan harga beli bahan mentah / kebutuhan dari supplier (terpisah dari produk jual)
+create table if not exists public.price_entries (
+  id uuid primary key default gen_random_uuid(),
+  store_id uuid not null references public.stores(id) on delete cascade,
+  product_id uuid references public.products(id) on delete set null,
+  raw_product_name text not null,
+  price numeric not null,
+  unit text,
+  is_price_anomaly boolean not null default false,
+  anomaly_note text,
+  recorded_at timestamptz not null default now(),
+  created_by uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'verified' check (status in ('verified', 'needs_review'))
+);
+
+-- Catatan buku penjualan harian toko
+create table if not exists public.income_logs (
+  id uuid primary key default gen_random_uuid(),
+  date date not null default current_date,
+  image_url text,
+  raw_text text,
+  discount_amount numeric not null default 0,
+  extra_fee_amount numeric not null default 0,
+  total_amount numeric not null default 0,
+  status text not null default 'verified' check (status in ('verified', 'needs_review')),
+  created_by uuid not null references public.profiles(id) on delete cascade,
+  edited_by uuid references public.profiles(id) on delete set null,
+  ai_original_json jsonb,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.income_items (
+  id uuid primary key default gen_random_uuid(),
+  income_log_id uuid not null references public.income_logs(id) on delete cascade,
+  product_id uuid references public.products(id) on delete set null,
+  raw_item_name text not null,
+  qty numeric not null default 1,
+  unit_price numeric not null default 0,
+  subtotal numeric not null default 0,
+  is_unknown_product boolean not null default false
+);
+
+create table if not exists public.ai_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references public.profiles(id) on delete set null,
+  endpoint text not null check (endpoint in ('extract_pricelist', 'extract_income')),
+  model text not null,
+  status text not null check (status in ('success', 'error')),
+  error_message text,
+  items_extracted integer not null default 0,
+  items_edited integer not null default 0,
+  latency_ms integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.ai_settings (
+  id int primary key default 1 check (id = 1),
+  pricelist_prompt text not null,
+  income_prompt text not null,
+  fuzzy_threshold numeric not null default 0.7,
+  price_anomaly_percent numeric not null default 35,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.stock_movements (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.products(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  change_amount numeric not null,
+  stock_before numeric not null,
+  stock_after numeric not null,
+  reason_type text not null check (
+    reason_type in (
+      'initial_stock',
+      'manual_adjustment',
+      'sale_deduction',
+      'sale_edit_adjustment',
+      'sale_delete_restore'
+    )
+  ),
+  reference_id uuid,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+-- ============================================================================
+-- 1B. MIGRASI KOLOM BARU (UNTUK DATABASE YANG SUDAH ADA)
+-- ============================================================================
+
+alter table public.profiles add column if not exists shop_name text;
+alter table public.stores add column if not exists owner_id uuid references public.profiles(id) on delete cascade;
+alter table public.products add column if not exists owner_id uuid references public.profiles(id) on delete cascade;
+alter table public.products add column if not exists stock numeric not null default 0;
+alter table public.income_logs add column if not exists discount_amount numeric not null default 0;
+alter table public.income_logs add column if not exists extra_fee_amount numeric not null default 0;
+
+-- Hubungkan data lama yang belum memiliki owner_id ke pemilik pertama / pembuatnya
+update public.stores s
+set owner_id = coalesce(
+  (select pe.created_by from public.price_entries pe where pe.store_id = s.id limit 1),
+  (select id from public.profiles order by created_at asc limit 1)
+)
+where s.owner_id is null;
+
+update public.products p
+set owner_id = (select id from public.profiles order by created_at asc limit 1)
+where p.owner_id is null;
+
+-- Pastikan semua data lama berstatus verified (tanpa antrean approval)
+update public.price_entries set status = 'verified', product_id = null where status <> 'verified' or product_id is not null;
+update public.income_logs set status = 'verified' where status <> 'verified';
+
+-- ============================================================================
+-- 2. INDEXES
+-- ============================================================================
+
+create index if not exists idx_products_owner_id on public.products(owner_id);
+create index if not exists idx_stores_owner_id on public.stores(owner_id);
+create index if not exists idx_price_entries_created_by on public.price_entries(created_by);
+create index if not exists idx_price_entries_store_id on public.price_entries(store_id);
+create index if not exists idx_income_logs_created_by on public.income_logs(created_by);
+create index if not exists idx_income_items_income_log_id on public.income_items(income_log_id);
+create index if not exists idx_income_logs_date on public.income_logs(date);
+create index if not exists idx_products_aliases_gin on public.products using gin (aliases);
+create index if not exists idx_stock_movements_product_id on public.stock_movements(product_id);
+create index if not exists idx_stock_movements_user_id on public.stock_movements(user_id);
+create index if not exists idx_stock_movements_created_at on public.stock_movements(created_at desc);
+
+-- ============================================================================
+-- 3. SEED DEFAULT EXTRACTION SETTINGS
+-- ============================================================================
+
+insert into public.ai_settings (
+  id,
+  pricelist_prompt,
+  income_prompt,
+  fuzzy_threshold,
+  price_anomaly_percent
+)
+values (
+  1,
+  'Anda adalah asisten pencatatan harga belanja bahan baku dan kebutuhan toko di Indonesia. Ekstrak nama toko supplier, lokasi, kontak, serta semua item bahan atau kebutuhan beserta harga beli (angka murni dalam Rupiah tanpa simbol atau pemisah ribuan) dan satuan (misalnya kg, pcs, dus, liter, sak, ikat). Jika nama supplier, lokasi, atau kontak tidak ditemukan, isi string kosong.',
+  'Anda adalah asisten pembacaan buku catatan penjualan harian toko di Indonesia. Baca seluruh tulisan secara teliti dan ekstrak tanggal penjualan (format YYYY-MM-DD, atau null jika tidak tertulis), teks mentah hasil bacaan, total penjualan (angka murni Rupiah), serta daftar barang yang terjual (nama barang sesuai tulisan, jumlah/qty, harga satuan, dan subtotal). Jika hanya tertulis jumlah dan subtotal, hitung harga satuannya.',
+  0.7,
+  35
+)
+on conflict (id) do nothing;
+
+-- ============================================================================
+-- 4. FUNCTIONS & TRIGGERS
+-- ============================================================================
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, full_name, shop_name, role, is_active)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'full_name', ''),
+    nullif(trim(coalesce(new.raw_user_meta_data->>'shop_name', '')), ''),
+    'user',
+    true
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles
+    where id = auth.uid()
+      and role = 'admin'
+      and is_active = true
+  );
+$$;
+
+create or replace function public.prevent_profile_privilege_escalation()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    if new.role is distinct from old.role or new.is_active is distinct from old.is_active then
+      raise exception 'Tidak diizinkan mengubah peran atau status aktif akun sendiri';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_prevent_profile_privilege_escalation on public.profiles;
+create trigger trg_prevent_profile_privilege_escalation
+  before update on public.profiles
+  for each row execute function public.prevent_profile_privilege_escalation();
+
+-- ============================================================================
+-- 5. ROW LEVEL SECURITY (RLS) - ISOLASI PER PEMILIK TOKO + AKSES ADMIN
+-- ============================================================================
+
+alter table public.profiles enable row level security;
+alter table public.stores enable row level security;
+alter table public.products enable row level security;
+alter table public.price_entries enable row level security;
+alter table public.income_logs enable row level security;
+alter table public.income_items enable row level security;
+alter table public.ai_logs enable row level security;
+alter table public.ai_settings enable row level security;
+alter table public.stock_movements enable row level security;
+
+-- profiles
+drop policy if exists "profiles_select_own_or_admin" on public.profiles;
+create policy "profiles_select_own_or_admin"
+  on public.profiles for select
+  to authenticated
+  using (id = auth.uid() or public.is_admin());
+
+drop policy if exists "profiles_update_own_or_admin" on public.profiles;
+create policy "profiles_update_own_or_admin"
+  on public.profiles for update
+  to authenticated
+  using (id = auth.uid() or public.is_admin())
+  with check (id = auth.uid() or public.is_admin());
+
+-- stores (supplier bahan baku milik masing-masing pemilik toko)
+drop policy if exists "stores_select_authenticated" on public.stores;
+drop policy if exists "stores_insert_authenticated" on public.stores;
+drop policy if exists "stores_update_authenticated" on public.stores;
+drop policy if exists "stores_delete_admin" on public.stores;
+drop policy if exists "stores_select_own_or_admin" on public.stores;
+drop policy if exists "stores_insert_own_or_admin" on public.stores;
+drop policy if exists "stores_update_own_or_admin" on public.stores;
+drop policy if exists "stores_delete_own_or_admin" on public.stores;
+
+create policy "stores_select_own_or_admin"
+  on public.stores for select
+  to authenticated
+  using (owner_id = auth.uid() or public.is_admin());
+
+create policy "stores_insert_own_or_admin"
+  on public.stores for insert
+  to authenticated
+  with check (owner_id = auth.uid() or public.is_admin());
+
+create policy "stores_update_own_or_admin"
+  on public.stores for update
+  to authenticated
+  using (owner_id = auth.uid() or public.is_admin())
+  with check (owner_id = auth.uid() or public.is_admin());
+
+create policy "stores_delete_own_or_admin"
+  on public.stores for delete
+  to authenticated
+  using (owner_id = auth.uid() or public.is_admin());
+
+-- products (stok & produk jualan milik masing-masing pemilik toko)
+drop policy if exists "products_select_authenticated" on public.products;
+drop policy if exists "products_insert_authenticated" on public.products;
+drop policy if exists "products_update_authenticated" on public.products;
+drop policy if exists "products_delete_admin" on public.products;
+drop policy if exists "products_select_own_or_admin" on public.products;
+drop policy if exists "products_insert_own_or_admin" on public.products;
+drop policy if exists "products_update_own_or_admin" on public.products;
+drop policy if exists "products_delete_own_or_admin" on public.products;
+
+create policy "products_select_own_or_admin"
+  on public.products for select
+  to authenticated
+  using (owner_id = auth.uid() or public.is_admin());
+
+create policy "products_insert_own_or_admin"
+  on public.products for insert
+  to authenticated
+  with check (owner_id = auth.uid() or public.is_admin());
+
+create policy "products_update_own_or_admin"
+  on public.products for update
+  to authenticated
+  using (owner_id = auth.uid() or public.is_admin())
+  with check (owner_id = auth.uid() or public.is_admin());
+
+create policy "products_delete_own_or_admin"
+  on public.products for delete
+  to authenticated
+  using (owner_id = auth.uid() or public.is_admin());
+
+-- price_entries (harga bahan mentah milik masing-masing pemilik toko)
+drop policy if exists "price_entries_select_authenticated" on public.price_entries;
+drop policy if exists "price_entries_select_own_or_admin" on public.price_entries;
+drop policy if exists "price_entries_insert_own" on public.price_entries;
+drop policy if exists "price_entries_update_own_or_admin" on public.price_entries;
+drop policy if exists "price_entries_delete_own_or_admin" on public.price_entries;
+
+create policy "price_entries_select_own_or_admin"
+  on public.price_entries for select
+  to authenticated
+  using (created_by = auth.uid() or public.is_admin());
+
+create policy "price_entries_insert_own"
+  on public.price_entries for insert
+  to authenticated
+  with check (created_by = auth.uid() or public.is_admin());
+
+create policy "price_entries_update_own_or_admin"
+  on public.price_entries for update
+  to authenticated
+  using (created_by = auth.uid() or public.is_admin())
+  with check (created_by = auth.uid() or public.is_admin());
+
+create policy "price_entries_delete_own_or_admin"
+  on public.price_entries for delete
+  to authenticated
+  using (created_by = auth.uid() or public.is_admin());
+
+-- income_logs (catatan penjualan harian milik masing-masing pemilik toko)
+drop policy if exists "income_logs_select_authenticated" on public.income_logs;
+drop policy if exists "income_logs_select_own_or_admin" on public.income_logs;
+drop policy if exists "income_logs_insert_own" on public.income_logs;
+drop policy if exists "income_logs_update_own_or_admin" on public.income_logs;
+drop policy if exists "income_logs_delete_own_or_admin" on public.income_logs;
+
+create policy "income_logs_select_own_or_admin"
+  on public.income_logs for select
+  to authenticated
+  using (created_by = auth.uid() or public.is_admin());
+
+create policy "income_logs_insert_own"
+  on public.income_logs for insert
+  to authenticated
+  with check (created_by = auth.uid() or public.is_admin());
+
+create policy "income_logs_update_own_or_admin"
+  on public.income_logs for update
+  to authenticated
+  using (created_by = auth.uid() or public.is_admin())
+  with check (created_by = auth.uid() or public.is_admin());
+
+create policy "income_logs_delete_own_or_admin"
+  on public.income_logs for delete
+  to authenticated
+  using (created_by = auth.uid() or public.is_admin());
+
+-- income_items (mengikuti kepemilikan income_logs)
+drop policy if exists "income_items_select_via_parent" on public.income_items;
+drop policy if exists "income_items_insert_via_parent" on public.income_items;
+drop policy if exists "income_items_update_via_parent" on public.income_items;
+drop policy if exists "income_items_delete_via_parent" on public.income_items;
+
+create policy "income_items_select_via_parent"
+  on public.income_items for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.income_logs l
+      where l.id = income_items.income_log_id
+        and (l.created_by = auth.uid() or public.is_admin())
+    )
+  );
+
+create policy "income_items_insert_via_parent"
+  on public.income_items for insert
+  to authenticated
+  with check (
+    exists (
+      select 1 from public.income_logs l
+      where l.id = income_items.income_log_id
+        and (l.created_by = auth.uid() or public.is_admin())
+    )
+  );
+
+create policy "income_items_update_via_parent"
+  on public.income_items for update
+  to authenticated
+  using (
+    exists (
+      select 1 from public.income_logs l
+      where l.id = income_items.income_log_id
+        and (l.created_by = auth.uid() or public.is_admin())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.income_logs l
+      where l.id = income_items.income_log_id
+        and (l.created_by = auth.uid() or public.is_admin())
+    )
+  );
+
+create policy "income_items_delete_via_parent"
+  on public.income_items for delete
+  to authenticated
+  using (
+    exists (
+      select 1 from public.income_logs l
+      where l.id = income_items.income_log_id
+        and (l.created_by = auth.uid() or public.is_admin())
+    )
+  );
+
+-- ai_logs
+drop policy if exists "ai_logs_insert_own" on public.ai_logs;
+drop policy if exists "ai_logs_select_own_or_admin" on public.ai_logs;
+drop policy if exists "ai_logs_update_own_or_admin" on public.ai_logs;
+
+create policy "ai_logs_insert_own"
+  on public.ai_logs for insert
+  to authenticated
+  with check (user_id = auth.uid() or user_id is null);
+
+create policy "ai_logs_select_own_or_admin"
+  on public.ai_logs for select
+  to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+
+create policy "ai_logs_update_own_or_admin"
+  on public.ai_logs for update
+  to authenticated
+  using (user_id = auth.uid() or public.is_admin())
+  with check (user_id = auth.uid() or public.is_admin());
+
+-- ai_settings
+drop policy if exists "ai_settings_select_authenticated" on public.ai_settings;
+drop policy if exists "ai_settings_update_admin" on public.ai_settings;
+
+create policy "ai_settings_select_authenticated"
+  on public.ai_settings for select
+  to authenticated
+  using (true);
+
+create policy "ai_settings_update_admin"
+  on public.ai_settings for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- stock_movements (riwayat mutasi stok per pemilik toko)
+drop policy if exists "stock_movements_select_own_or_admin" on public.stock_movements;
+drop policy if exists "stock_movements_insert_own_or_admin" on public.stock_movements;
+
+create policy "stock_movements_select_own_or_admin"
+  on public.stock_movements for select
+  to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+
+create policy "stock_movements_insert_own_or_admin"
+  on public.stock_movements for insert
+  to authenticated
+  with check (user_id = auth.uid() or public.is_admin());
+
+-- ============================================================================
+-- 6. STORAGE BUCKET & POLICIES
+-- ============================================================================
+
+insert into storage.buckets (id, name, public)
+values ('uploads', 'uploads', false)
+on conflict (id) do nothing;
+
+drop policy if exists "uploads_select_authenticated" on storage.objects;
+create policy "uploads_select_authenticated"
+  on storage.objects for select
+  to authenticated
+  using (bucket_id = 'uploads');
+
+drop policy if exists "uploads_insert_authenticated" on storage.objects;
+create policy "uploads_insert_authenticated"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'uploads');
+
+drop policy if exists "uploads_update_authenticated" on storage.objects;
+create policy "uploads_update_authenticated"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'uploads')
+  with check (bucket_id = 'uploads');
+
+drop policy if exists "uploads_delete_authenticated" on storage.objects;
+create policy "uploads_delete_authenticated"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'uploads');

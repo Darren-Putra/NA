@@ -1,0 +1,253 @@
+{
+  "project": "KasNiaga Ops",
+  "branchName": "ralph/qa-stabilization-and-ops-enhancements",
+  "description": "QA stabilization, UX/Indonesian polish, and operational feature enhancements for KasNiaga Ops (Next.js 16 App Router, TypeScript, Tailwind v4, Supabase, Gemini AI). Fixes critical DB schema/500 errors, AI pricelist 502, shop name registration, accounting consistency (auto total + discount/extra fee + editable sale items with stock sync), dashboard/auth UX, date filter + pagination + CSV export, and stock movement log. Read AGENTS.md and node_modules/next/dist/docs/ before coding. Full spec: tasks/prd-qa-stabilization-and-ops-enhancements.md",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Update database schema, RLS policies, and TypeScript types for stabilization and new ops features",
+      "description": "As a developer, I need the Supabase schema and shared TypeScript types updated so all shop ownership, sales adjustment, and stock movement columns/tables exist cleanly.",
+      "acceptanceCriteria": [
+        "Verify supabase/schema.sql (and any migration SQL files) idempotently defines profiles.shop_name, product/store ownership columns, income_logs.discount_amount (numeric default 0) and income_logs.extra_fee_amount (numeric default 0), and stock_movements table (id, product_id, user_id, change_amount, stock_before, stock_after, reason_type with CHECK constraint for initial_stock/manual_adjustment/sale_deduction/sale_edit_adjustment/sale_delete_restore, reference_id, note, created_at)",
+        "Add indexes on stock_movements(product_id), stock_movements(user_id), and stock_movements(created_at desc)",
+        "Enable RLS on stock_movements with idempotent drop/create policies so authenticated users only select/insert their own rows and admins can select all",
+        "Update src/lib/types.ts with discount_amount, extra_fee_amount on IncomeLog and a new StockMovement interface",
+        "Apply or verify the SQL migration against the active Supabase database if credentials/CLI allow; otherwise document exact SQL verification step in notes",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "Updated supabase/schema.sql idempotently (profiles.shop_name, owner_id, stock, income_logs.discount_amount/extra_fee_amount, stock_movements table + indexes + RLS) and src/lib/types.ts. Supabase CLI/psql not installed locally; run supabase/schema.sql in Supabase Dashboard -> SQL Editor on project zkxnelwhrymuvcahystz to apply the new columns and stock_movements table."
+    },
+    {
+      "id": "US-002",
+      "title": "Fix HTTP 500 errors on profile, products, stores, and pricelist commit APIs",
+      "description": "As a store owner, I want saving shop info, adding products, adding suppliers, and committing pricelists to succeed without HTTP 500 errors.",
+      "acceptanceCriteria": [
+        "Inspect and fix root causes of HTTP 500 in PATCH /api/profile, POST /api/products, POST /api/stores, and POST /api/pricelist/commit (including schema column handling, RLS/client usage, and payload validation)",
+        "PATCH /api/profile returns HTTP 200 and persists shop_name and full_name",
+        "POST /api/products returns HTTP 200/201 and creates a new product owned by the current user",
+        "POST /api/stores returns HTTP 200/201 and creates a new supplier owned by the current user",
+        "POST /api/pricelist/commit returns HTTP 200/201 and saves a new supplier and its price entries",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": true,
+      "notes": "Added isMissingColumnError (42703 + PGRST204) fallback in /api/profile, /api/products, /api/stores, and /api/pricelist/commit so endpoints succeed without HTTP 500 even before SQL migration is applied."
+    },
+    {
+      "id": "US-003",
+      "title": "Persist shop_name during user registration",
+      "description": "As a new store owner, I want the Nama Toko / Usaha I enter during sign-up to be saved to my profile immediately.",
+      "acceptanceCriteria": [
+        "POST /api/auth/register reads shop_name from the request payload, passes it to user metadata, and persists it into profiles.shop_name",
+        "handle_new_user() trigger in supabase/schema.sql also reads raw_user_meta_data->>'shop_name' when inserting into profiles",
+        "Registering with shop_name 'Toko QA Baru' displays 'Toko QA Baru' on the Dashboard and pre-fills 'Toko QA Baru' in Pengaturan Identitas Toko modal",
+        "Fallback 'Toko <Nama Pemilik>' is only used when shop_name is blank/null",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "Persisted shop_name in user_metadata + profiles and updated getCurrentProfile() to read user_metadata.shop_name fallback. Verified in browser: registering 'Toko QA Baru' displays 'Toko QA Baru' on Dashboard."
+    },
+    {
+      "id": "US-004",
+      "title": "Fix HTTP 502 error in AI pricelist extraction endpoint",
+      "description": "As a store owner, I want pasting a supplier pricelist text into POST /api/agent/extract-pricelist to reliably return structured items instead of a 502 Bad Gateway.",
+      "acceptanceCriteria": [
+        "Inspect src/app/api/agent/extract-pricelist/route.ts and src/lib/gemini.ts to identify and fix the cause of HTTP 502 (model name, responseSchema/JSON parsing, retry/timeout, or error propagation)",
+        "Standard Indonesian supplier pricelist text input returns HTTP 200 with parsed supplier name and structured item array (name, unit, price)",
+        "Upstream AI errors return a clear Indonesian error message and are logged cleanly to ai_logs",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 4,
+      "passes": true,
+      "notes": "Added retry with exponential backoff on transient 503/429/500 errors, safe JSON fence stripping, and GeminiApiError classification in src/lib/gemini.ts + extract-pricelist route. Verified in browser: HTTP 200 with 5 structured items."
+    },
+    {
+      "id": "US-005",
+      "title": "Add stock movement logging helper and GET /api/stock-movements endpoint",
+      "description": "As a developer, I need a reusable stock movement logger and read API so every stock change is audited chronologically.",
+      "acceptanceCriteria": [
+        "Create a reusable helper (e.g. in src/lib/stock-movements.ts) that records into stock_movements with product_id, user_id, change_amount, stock_before, stock_after, reason_type, reference_id, and note",
+        "Wire logging into POST /api/products (initial_stock when initial stock > 0), product stock update route (manual_adjustment when stock changes), POST /api/income/commit (sale_deduction), and DELETE /api/income/[id] (sale_delete_restore)",
+        "Add GET /api/stock-movements supporting optional productId filter and pagination (page, pageSize), scoped to the authenticated user's products",
+        "Typecheck passes"
+      ],
+      "priority": 5,
+      "passes": true,
+      "notes": "Added src/lib/stock-movements.ts helper, wired logging into product create/update and income commit/edit/delete, and added GET /api/stock-movements with productId filter and pagination."
+    },
+    {
+      "id": "US-006",
+      "title": "Support discount, extra fee, auto-calculated total, and editable line items with stock sync in income APIs",
+      "description": "As a store owner, I want sales totals computed automatically from items plus discount/extra fee and editing sale items to automatically adjust product stock.",
+      "acceptanceCriteria": [
+        "POST /api/income/commit accepts discount_amount (>= 0, default 0) and extra_fee_amount (>= 0, default 0), computes total_amount = sum(qty * unit_price) - discount_amount + extra_fee_amount, and rejects total_amount < 0 with HTTP 400 in Bahasa Indonesia",
+        "PATCH /api/income/[id] accepts date, discount_amount, extra_fee_amount, and items array (requiring at least 1 item with qty > 0), recomputes total_amount from items/discount/extra fee, and replaces/updates income_items",
+        "PATCH /api/income/[id] computes per-product quantity deltas between old and new items, updates products.stock accordingly, and records stock_movements with reason_type 'sale_edit_adjustment'",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": true,
+      "notes": "Updated POST /api/income/commit and PATCH /api/income/[id] to compute total = sum(qty*unit_price) - discount + extra_fee, reject negative totals with HTTP 400, update line items, sync stock deltas, and log stock_movements."
+    },
+    {
+      "id": "US-007",
+      "title": "Add date range filter, pagination, and CSV export endpoints for history records",
+      "description": "As a developer, I need backend/query support for date-filtered, paginated history and CSV export for sales and supplier price entries.",
+      "acceptanceCriteria": [
+        "Add or update API route(s) for fetching user income_logs and price_entries with query params: from (YYYY-MM-DD), to (YYYY-MM-DD), page (default 1), pageSize (default 15), returning { items, totalCount, page, pageSize }",
+        "Add CSV export helper or endpoint returning UTF-8 BOM (\\uFEFF) prefixed CSV with properly escaped Indonesian column headers for both Penjualan and Harga Bahan filtered by the active date range",
+        "All queries enforce authenticated user ownership",
+        "Typecheck passes"
+      ],
+      "priority": 7,
+      "passes": true,
+      "notes": "Added src/lib/csv.ts (UTF-8 BOM) and GET /api/history supporting type=income|price, from/to date filters, pagination, and CSV export scoped to authenticated user."
+    },
+    {
+      "id": "US-008",
+      "title": "Replace technical migrationPending banner with user-friendly service notice on non-admin pages",
+      "description": "As a store owner, I want a clear non-technical notice when maintenance is active instead of database schema jargon, with affected save buttons disabled.",
+      "acceptanceCriteria": [
+        "On non-admin pages (src/app/(app)/page.tsx and /master), when migrationPending is true, display a friendly Indonesian service maintenance message without mentioning 'skema database'",
+        "When migrationPending is true on non-admin pages, disable affected create/save buttons (e.g. Tambah Produk, Simpan Pengaturan Toko) with clear helper text",
+        "Keep the detailed technical migration banner intact on Admin pages (AdminMasterClient.tsx)",
+        "When migrationPending is false, no banner is displayed",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 8,
+      "passes": true,
+      "notes": "Replaced technical migrationPending copy on / and /master with friendly Indonesian maintenance notices (no 'skema database') and disabled affected create/save buttons. Kept Admin banner intact."
+    },
+    {
+      "id": "US-009",
+      "title": "Auto-calculated total with discount/extra fee and post-save 'Catat Penjualan Lagi' flow in /income/scan",
+      "description": "As a store owner, I want /income/scan to calculate the sales total automatically with explicit discount/extra fee fields and let me record another sale right after saving.",
+      "acceptanceCriteria": [
+        "In /income/scan (both manual entry and scan-review forms), replace editable Total Penjualan override with a read-only calculated summary: Subtotal Item, Diskon (-), Biaya Tambahan (+), and Total Penjualan (read-only)",
+        "Prevent submission with an Indonesian inline error if computed Total Penjualan < 0",
+        "After successful manual save (POST /api/income/commit 200), show a success confirmation card with transaction summary, a 'Catat Penjualan Lagi' button that resets and re-displays the clean form, and a 'Lihat di Dasbor' link",
+        "Manual form never disappears into an empty blank area after save",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 9,
+      "passes": true,
+      "notes": "Replaced editable total in /income/scan with read-only auto-calculated summary + Diskon/Biaya Tambahan, negative-total validation, and post-save confirmation card with 'Catat Penjualan Lagi' and 'Lihat di Dasbor'. Verified in browser."
+    },
+    {
+      "id": "US-010",
+      "title": "Upgrade 'Ubah Penjualan' and 'Lihat Rincian' modals on Dashboard to edit items, discount, and extra fee",
+      "description": "As a store owner, I want to edit individual line items, discount, and extra fees inside the Ubah Penjualan modal so my history, KPIs, and stock stay in sync.",
+      "acceptanceCriteria": [
+        "Ubah Penjualan modal on Dashboard displays editable line items (product/name, qty, unit price, subtotal) with ability to add/remove rows (minimum 1 row)",
+        "Modal includes Diskon and Biaya Tambahan inputs and auto-calculates read-only Total Penjualan",
+        "Lihat Rincian modal displays Subtotal Item, Diskon (if > 0), Biaya Tambahan (if > 0), and Total Penjualan",
+        "Saving via PATCH /api/income/[id] refreshes Dashboard KPIs and history table immediately",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 10,
+      "passes": true,
+      "notes": "Upgraded Ubah Penjualan and Lihat Rincian modals in MyDataSection.tsx with editable items, Diskon/Biaya Tambahan, and auto-calculated total. Verified in browser."
+    },
+    {
+      "id": "US-011",
+      "title": "Add example pricelist text template and clear stale errors on tab switch in /pricelist/upload",
+      "description": "As a store owner, I want an example pricelist text template for AI extraction and stale errors cleared when I switch tabs.",
+      "acceptanceCriteria": [
+        "In PricelistUploadClient.tsx tab 'Tempel Teks Pesan', add a 'Gunakan Contoh Teks' button that populates the textarea with a realistic Indonesian supplier pricelist sample",
+        "Switching between any tabs in /pricelist/upload clears previous error and success alert banners immediately",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 11,
+      "passes": true,
+      "notes": "Added 'Gunakan Contoh Teks' button and tab-switch alert clearing in PricelistUploadClient.tsx. Verified in browser."
+    },
+    {
+      "id": "US-012",
+      "title": "Simplify Dashboard header, relocate Pengaturan Toko, and fix empty-state stock copy",
+      "description": "As a store owner, I want an uncluttered Dashboard header with one primary CTA, intuitive shop settings access, and accurate zero-product copy.",
+      "acceptanceCriteria": [
+        "Dashboard (/) top-right header shows 1 primary CTA ('Catat Penjualan') and 1 secondary/icon button ('Pengaturan Toko'), removing redundant 'Stok & Produk' and 'Bahan & Supplier' header buttons so header buttons stay on a single line on desktop (>= 1024px)",
+        "Remove 'Pengaturan Toko' button from next to the 'Riwayat Catatan Toko Saya' section heading",
+        "When product count is 0, the 'Stok Produk Jual' KPI card subtext reads 'Belum ada produk jual' instead of 'Seluruh stok produk masih aman'",
+        "Layout remains clean on both desktop and mobile (390x844)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 12,
+      "passes": true,
+      "notes": "Simplified Dashboard header to 1 primary CTA (Catat Penjualan) + Pengaturan Toko (ShopSettingsButton), fixed 0-product KPI subtext to 'Belum ada produk jual', and fixed Card.tsx mobile header wrapping at 390x844. Verified in browser."
+    },
+    {
+      "id": "US-013",
+      "title": "Add custom Indonesian 404 page and polish /login validation and UX",
+      "description": "As an Indonesian user, I want a localized 404 page and clean Indonesian form validation with password visibility toggle and confirmation on /login.",
+      "acceptanceCriteria": [
+        "Create src/app/not-found.tsx in Bahasa Indonesia with a friendly message and a 'Kembali ke Dasbor' button linking to '/'",
+        "On /login, add noValidate to forms and implement custom Indonesian inline validation messages (e.g. 'Kata sandi minimal 6 karakter.', 'Format email tidak valid.') so English browser tooltips do not appear",
+        "Switching between 'Masuk' and 'Daftar Toko' tabs resets error banners and password fields",
+        "Add password visibility toggle (show/hide) on password inputs in both tabs, plus password requirement hint and 'Konfirmasi Kata Sandi' field with match validation in 'Daftar Toko'",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 13,
+      "passes": true,
+      "notes": "Created Indonesian src/app/not-found.tsx, added noValidate custom Indonesian validation, password visibility toggle, Konfirmasi Kata Sandi, and tab-switch state reset on /login. Verified in browser."
+    },
+    {
+      "id": "US-014",
+      "title": "Fix form accessibility attributes (id/name) and Sidebar logout button state reset",
+      "description": "As a user, I want clean accessible form fields with no console warnings and a Sidebar logout button that never gets stuck in a disabled state.",
+      "acceptanceCriteria": [
+        "Every input, select, and textarea in /master and /pricelist/upload has unique id and name attributes paired with label htmlFor (or aria-label)",
+        "Zero DevTools warnings for 'A form field element should have an id or name attribute' on /master and /pricelist/upload",
+        "Sidebar logout button resets its loading/disabled state cleanly after sign-out so logging back in during the same browser session shows an active 'Keluar' button",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 14,
+      "passes": true,
+      "notes": "Added unique id/name attributes across /master and /pricelist/upload (0 DevTools warnings) and reset loggingOut state cleanly in AppShell.tsx. Verified in browser."
+    },
+    {
+      "id": "US-015",
+      "title": "Add date range filter, pagination, and CSV export UI to Dashboard history",
+      "description": "As a store owner, I want to filter my history by date range, paginate through older records, and export CSV reports from the Dashboard.",
+      "acceptanceCriteria": [
+        "Dashboard history section includes date range inputs (Dari Tanggal, Sampai Tanggal) and quick presets: Hari Ini, 7 Hari Terakhir, Bulan Ini, Semua",
+        "Both Penjualan and Harga Bahan tabs show pagination controls (Sebelumnya, Berikutnya, page info, total count) instead of a fixed 15-item cap",
+        "Clicking 'Ekspor CSV' downloads a UTF-8 BOM CSV file matching the active tab and date filter",
+        "When filter matches 0 rows, display an Indonesian empty state with a 'Reset Filter' button",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 15,
+      "passes": true,
+      "notes": "Added date range inputs, quick presets (Hari Ini, 7 Hari Terakhir, Bulan Ini, Semua), pagination, Ekspor CSV, and empty-state Reset Filter in MyDataSection.tsx. Verified in browser."
+    },
+    {
+      "id": "US-016",
+      "title": "Add Riwayat Mutasi Stok (Stock Movement Log) UI in /master",
+      "description": "As a store owner, I want to view my product stock movement history in /master so I can audit restocks, sales deductions, edit adjustments, and restorations.",
+      "acceptanceCriteria": [
+        "Add a 'Riwayat Mutasi Stok' tab or section in MasterDataClient.tsx fetching from GET /api/stock-movements",
+        "Display date/time, product name, Indonesian reason badge (Stok Awal, Penyesuaian Manual, Penjualan, Ubah Penjualan, Hapus Penjualan), change delta (+ green / - red), stock before -> after, and note",
+        "Include a product filter dropdown and pagination controls",
+        "Show a clear Indonesian empty state when no stock movements exist",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 16,
+      "passes": true,
+      "notes": "Added Riwayat Mutasi Stok tab in MasterDataClient.tsx with product filter dropdown, Indonesian reason badges, green/red deltas, stock before->after, pagination, and empty state. Verified in browser."
+    }
+  ]
+}

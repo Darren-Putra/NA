@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KasNiaga Ops
 
-## Getting Started
+Aplikasi pembukuan operasional toko berbasis Next.js 16 (App Router, TypeScript, Tailwind CSS v4). Setiap pengguna adalah pemilik toko mandiri yang mengelola stok dan harga jual produknya sendiri, mencatat buku penjualan harian, serta membandingkan harga beli bahan baku antar supplier tanpa memerlukan persetujuan administrator.
 
-First, run the development server:
+## Fitur Utama
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Dasbor Toko (`/`)**: Ringkasan penjualan hari ini dan bulan ini, pemantauan produk dengan stok menipis atau habis, perbandingan harga bahan baku termurah, pengaturan identitas toko, serta riwayat catatan toko.
+- **Stok & Produk Jual (`/master`)**: Kelola daftar produk yang dijual toko beserta jumlah stok, satuan jual, harga jual, dan alias tulisan buku penjualan. Dilengkapi tombol penyesuaian stok cepat (`-1`, `+1`, dan `Isi Stok`).
+- **Buku Penjualan Harian (`/income/scan`)**: Pindai foto buku tulis penjualan harian atau catat manual. Sistem mencocokkan barang terjual ke produk jual toko, mengisi harga jual otomatis, memotong stok produk saat disimpan, serta mengembalikan stok otomatis apabila catatan penjualan dihapus.
+- **Bahan & Supplier (`/pricelist/upload`)**: Terpisah penuh dari produk jualan. Tempel teks daftar harga, unggah foto nota belanja, atau ketik manual harga beli bahan mentah dari berbagai supplier, lalu langsung lihat perbandingan supplier termurah di halaman yang sama.
+- **Administrasi Sistem (`/admin/ai-logs`, `/admin/master`)**: Khusus administrator untuk memantau log aktivitas pembacaan beserta pengaturannya, serta melihat akun pemilik toko dan mengoreksi data apabila diperlukan.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Salin dan isi variabel lingkungan**
+   Salin `.env.example` menjadi `.env.local`, lalu isi nilai berikut:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+   SUPABASE_SERVICE_ROLE_KEY=eyJ...
+   AI_API_KEY=AIza...
+   AI_MODEL=gemini-3.5-flash-lite
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. **Jalankan skema database**
+   Buka **SQL Editor** pada dashboard database Anda, tempel seluruh isi file [`supabase/schema.sql`](supabase/schema.sql), lalu klik **Run**. Skrip bersifat idempoten sehingga aman dijalankan untuk instalasi baru maupun pembaruan dari versi sebelumnya.
 
-## Learn More
+3. **Pastikan bucket penyimpanan `uploads` tersedia**
+   Pastikan bucket private bernama `uploads` aktif pada menu Storage agar foto buku penjualan harian tersimpan permanen.
 
-To learn more about Next.js, take a look at the following resources:
+4. **Menjadikan akun sebagai Administrator (opsional)**
+   Jika ingin mengakses menu pemantauan log dan pengelolaan akun lintas toko, jalankan perintah SQL berikut:
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where id = (select id from auth.users where email = 'email-anda@domain.com');
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+5. **Jalankan server pengembangan**
+   ```bash
+   npm run dev
+   ```
+   Buka [http://localhost:3000](http://localhost:3000).
