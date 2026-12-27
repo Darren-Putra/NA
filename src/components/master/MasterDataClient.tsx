@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -443,7 +443,7 @@ export function MasterDataClient({
       {migrationPending && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          className="flex items-start gap-2.5 rounded-[6px] border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <span>
@@ -452,16 +452,17 @@ export function MasterDataClient({
         </div>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#1C1917]">
-            Stok & Produk Jual Toko
+      <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="eyebrow text-muted">Katalog jual · Stok</p>
+          <h1 className="mt-2 text-[32px] leading-[1.08] font-semibold text-ink sm:text-[38px]">
+            Stok &amp; Produk Jual Toko
           </h1>
-          <p className="mt-1 text-sm text-[#57534E]">
-            Kelola barang yang dijual di toko Anda beserta jumlah stok dan harga jualnya. Untuk bahan baku belanja, gunakan menu Bahan & Supplier.
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+            Kelola barang yang dijual di toko Anda beserta jumlah stok dan harga jualnya. Untuk bahan baku belanja, gunakan menu Bahan &amp; Supplier.
           </p>
         </div>
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex shrink-0 flex-col items-end gap-1">
           <Button onClick={openNewProduct} disabled={migrationPending}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Tambah Produk Jual
@@ -476,7 +477,7 @@ export function MasterDataClient({
 
       {/* Switcher: Daftar Produk Jual vs Riwayat Mutasi Stok */}
       <div
-        className="inline-flex rounded-lg bg-[#E5E2DC]/60 p-1"
+        className="flex flex-wrap gap-6 border-b border-border"
         role="tablist"
         aria-label="Bagian halaman stok dan produk"
       >
@@ -485,10 +486,10 @@ export function MasterDataClient({
           role="tab"
           aria-selected={sectionTab === 'products'}
           onClick={() => setSectionTab('products')}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md px-4 text-sm font-medium transition-colors ${
+          className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-0.5 text-sm transition-colors ${
             sectionTab === 'products'
-              ? 'bg-white text-[#1C1917] shadow-2xs'
-              : 'text-[#57534E] hover:text-[#1C1917]'
+              ? 'border-accent font-semibold text-ink'
+              : 'border-transparent font-medium text-muted hover:text-ink'
           }`}
         >
           <Package className="h-4 w-4" aria-hidden="true" />
@@ -502,10 +503,10 @@ export function MasterDataClient({
             setSectionTab('movements');
             void fetchMovements(movementProductId, movementPage);
           }}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md px-4 text-sm font-medium transition-colors ${
+          className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-0.5 text-sm transition-colors ${
             sectionTab === 'movements'
-              ? 'bg-white text-[#1C1917] shadow-2xs'
-              : 'text-[#57534E] hover:text-[#1C1917]'
+              ? 'border-accent font-semibold text-ink'
+              : 'border-transparent font-medium text-muted hover:text-ink'
           }`}
         >
           <History className="h-4 w-4" aria-hidden="true" />
@@ -516,7 +517,7 @@ export function MasterDataClient({
       {pageError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="flex items-start gap-2.5 rounded-[6px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{pageError}</span>
@@ -526,7 +527,7 @@ export function MasterDataClient({
       {notice && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+          className="flex items-start gap-2.5 rounded-[6px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{notice}</span>
@@ -537,51 +538,35 @@ export function MasterDataClient({
       <Card>
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
-            className="flex flex-wrap gap-1 rounded-lg bg-[#F2F0EA] p-1"
+            className="flex flex-wrap gap-1.5"
             role="tablist"
             aria-label="Filter kondisi stok"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={stockFilter === 'all'}
-              onClick={() => setStockFilter('all')}
-              className={`min-h-11 rounded-md px-3.5 text-sm font-medium transition-colors ${stockFilter === 'all'
-                ? 'bg-white text-[#1C1917] shadow-2xs'
-                : 'text-[#57534E] hover:text-[#1C1917]'
+            {[
+              ['all', `Semua (${products.length})`],
+              ['low', `Menipis (${lowCount})`],
+              ['empty', `Habis (${emptyCount})`],
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={stockFilter === key}
+                onClick={() => setStockFilter(key as StockFilter)}
+                className={`min-h-10 rounded-[4px] border px-3.5 text-[13px] font-medium transition-colors ${
+                  stockFilter === key
+                    ? 'border-accent bg-accent text-[#F7F3E8]'
+                    : 'border-border-strong bg-surface text-ink-soft hover:bg-[#F1ECDF]'
                 }`}
-            >
-              Semua ({products.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={stockFilter === 'low'}
-              onClick={() => setStockFilter('low')}
-              className={`min-h-11 rounded-md px-3.5 text-sm font-medium transition-colors ${stockFilter === 'low'
-                ? 'bg-white text-[#1C1917] shadow-2xs'
-                : 'text-[#57534E] hover:text-[#1C1917]'
-                }`}
-            >
-              Menipis ({lowCount})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={stockFilter === 'empty'}
-              onClick={() => setStockFilter('empty')}
-              className={`min-h-11 rounded-md px-3.5 text-sm font-medium transition-colors ${stockFilter === 'empty'
-                ? 'bg-white text-[#1C1917] shadow-2xs'
-                : 'text-[#57534E] hover:text-[#1C1917]'
-                }`}
-            >
-              Habis ({emptyCount})
-            </button>
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <div className="relative w-full sm:w-72">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#78716C]"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#7C8175]"
               aria-hidden="true"
             />
             <input
@@ -592,7 +577,7 @@ export function MasterDataClient({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari nama produk atau alias..."
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white pr-3 pl-9 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface pr-3 pl-9 text-sm"
             />
           </div>
         </div>
@@ -627,7 +612,7 @@ export function MasterDataClient({
           >
             <table className="w-full min-w-[740px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                   <th className="py-2.5 pr-4">Produk Jual & Alias Buku</th>
                   <th className="py-2.5 pr-4">Stok Saat Ini</th>
                   <th className="py-2.5 pr-4">Harga Jual</th>
@@ -635,11 +620,11 @@ export function MasterDataClient({
                   <th className="py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2F0EA]">
+              <tbody className="divide-y divide-[#EFE9DB]">
                 {filteredProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#FAF9F6]">
+                  <tr key={p.id} className="hover:bg-[#F9F5EC]">
                     <td className="py-3 pr-4">
-                      <p className="font-semibold text-[#1C1917]">{p.name}</p>
+                      <p className="font-semibold text-[#1A1C18]">{p.name}</p>
                       {(p.aliases ?? []).length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-1">
                           {p.aliases.map((alias) => (
@@ -652,7 +637,7 @@ export function MasterDataClient({
                     </td>
                     <td className="py-3 pr-4">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-[#1C1917] tabular-nums">
+                        <span className="font-semibold text-[#1A1C18] tabular-nums">
                           {p.stock} {p.unit}
                         </span>
                         {p.stock <= 0 ? (
@@ -664,7 +649,7 @@ export function MasterDataClient({
                         )}
                       </div>
                     </td>
-                    <td className="py-3 pr-4 font-medium text-[#1C1917] tabular-nums">
+                    <td className="py-3 pr-4 font-medium text-[#1A1C18] tabular-nums">
                       {p.default_price !== null
                         ? `${formatRupiah(p.default_price)} / ${p.unit}`
                         : '-'}
@@ -676,7 +661,7 @@ export function MasterDataClient({
                           disabled={migrationPending || busyStockId === p.id}
                           onClick={() => handleQuickDelta(p, -1)}
                           aria-label={`Kurangi 1 stok ${p.name}`}
-                          className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#D6D3CC] bg-white text-[#1C1917] hover:bg-[#F5F3EE] active:bg-[#ECE8E0] disabled:opacity-50"
+                          className="flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#CFC6B3] bg-surface text-[#1A1C18] hover:bg-[#F1ECDF] active:bg-[#E8E1D1] disabled:opacity-50"
                         >
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -685,7 +670,7 @@ export function MasterDataClient({
                           disabled={migrationPending || busyStockId === p.id}
                           onClick={() => handleQuickDelta(p, 1)}
                           aria-label={`Tambah 1 stok ${p.name}`}
-                          className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#D6D3CC] bg-white text-[#1C1917] hover:bg-[#F5F3EE] active:bg-[#ECE8E0] disabled:opacity-50"
+                          className="flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#CFC6B3] bg-surface text-[#1A1C18] hover:bg-[#F1ECDF] active:bg-[#E8E1D1] disabled:opacity-50"
                         >
                           <Plus className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -750,7 +735,7 @@ export function MasterDataClient({
                   setMovementPage(1);
                   void fetchMovements(nextPid, 1);
                 }}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-sm"
               >
                 <option value="">Semua Produk</option>
                 {products.map((p) => (
@@ -765,14 +750,14 @@ export function MasterDataClient({
           {movementError && (
             <p
               role="alert"
-              className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+              className="mb-4 rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
             >
               {movementError}
             </p>
           )}
 
           {loadingMovements ? (
-            <div className="py-10 text-center text-sm text-[#57534E]" role="status">
+            <div className="py-10 text-center text-sm text-[#5F6459]" role="status">
               Memuat riwayat mutasi stok...
             </div>
           ) : movements.length === 0 ? (
@@ -791,26 +776,26 @@ export function MasterDataClient({
               >
                 <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                    <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                       <th className="py-2.5 pr-4">Waktu</th>
                       <th className="py-2.5 pr-4">Produk</th>
                       <th className="py-2.5 pr-4">Jenis Mutasi</th>
                       <th className="py-2.5 pr-4">Perubahan</th>
-                      <th className="py-2.5 pr-4">Stok Sebelum → Sesudah</th>
+                      <th className="py-2.5 pr-4">Stok Sebelum â†’ Sesudah</th>
                       <th className="py-2.5">Keterangan</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F2F0EA]">
+                  <tbody className="divide-y divide-[#EFE9DB]">
                     {movements.map((m) => {
                       const isPositive = m.change_amount > 0;
                       const label =
                         STOCK_MOVEMENT_LABELS[m.reason_type] ?? m.reason_type;
                       return (
-                        <tr key={m.id} className="hover:bg-[#FAF9F6]">
-                          <td className="py-3 pr-4 whitespace-nowrap text-xs text-[#57534E]">
+                        <tr key={m.id} className="hover:bg-[#F9F5EC]">
+                          <td className="py-3 pr-4 whitespace-nowrap text-xs text-[#5F6459]">
                             {formatDateTime(m.created_at)}
                           </td>
-                          <td className="py-3 pr-4 font-semibold text-[#1C1917]">
+                          <td className="py-3 pr-4 font-semibold text-[#1A1C18]">
                             {m.product_name || 'Produk'}
                           </td>
                           <td className="py-3 pr-4">
@@ -826,12 +811,12 @@ export function MasterDataClient({
                             {isPositive ? `+${m.change_amount}` : m.change_amount}{' '}
                             {m.product_unit || 'pcs'}
                           </td>
-                          <td className="py-3 pr-4 whitespace-nowrap text-[#44403C] tabular-nums">
-                            {m.stock_before} →{' '}
-                            <strong className="text-[#1C1917]">{m.stock_after}</strong>{' '}
+                          <td className="py-3 pr-4 whitespace-nowrap text-[#3F433A] tabular-nums">
+                            {m.stock_before} â†’{' '}
+                            <strong className="text-[#1A1C18]">{m.stock_after}</strong>{' '}
                             {m.product_unit || 'pcs'}
                           </td>
-                          <td className="py-3 text-[#57534E]">{m.note || '-'}</td>
+                          <td className="py-3 text-[#5F6459]">{m.note || '-'}</td>
                         </tr>
                       );
                     })}
@@ -839,8 +824,8 @@ export function MasterDataClient({
                 </table>
               </div>
 
-              <div className="mt-4 flex flex-col gap-3 border-t border-[#EFECE6] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-[#57534E] tabular-nums">
+              <div className="mt-4 flex flex-col gap-3 border-t border-[#EAE3D4] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-[#5F6459] tabular-nums">
                   Halaman {movementPage} dari{' '}
                   {Math.max(1, Math.ceil(movementTotal / MOVEMENT_PAGE_SIZE))} (
                   {movementTotal} mutasi)
@@ -906,18 +891,18 @@ export function MasterDataClient({
         {duplicateConfirmTarget ? (
           <div className="space-y-4">
             {error && (
-              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+              <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                 {error}
               </p>
             )}
-            <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+            <div className="rounded-[4px] border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle
                   className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
                   aria-hidden="true"
                 />
                 <div className="space-y-1.5">
-                  <p className="font-semibold text-[#1C1917]">
+                  <p className="font-semibold text-[#1A1C18]">
                     {duplicateConfirmTarget.match_type === 'exact'
                       ? `Produk "${duplicateConfirmTarget.product.name}" sudah ada di daftar toko Anda.`
                       : duplicateConfirmTarget.match_type === 'alias'
@@ -936,9 +921,9 @@ export function MasterDataClient({
                         )}`
                       : ''}
                   </p>
-                  <p className="text-[#44403C]">
+                  <p className="text-[#3F433A]">
                     Jika digabung, stok akan menjadi{' '}
-                    <strong className="tabular-nums text-[#0F766E]">
+                    <strong className="tabular-nums text-[#1E4D3B]">
                       {duplicateConfirmTarget.product.stock} +{' '}
                       {Number(prodStock) || 0} ={' '}
                       {duplicateConfirmTarget.product.stock +
@@ -982,14 +967,14 @@ export function MasterDataClient({
         ) : (
           <form onSubmit={handleSaveProduct} className="space-y-4">
             {error && (
-              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+              <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                 {error}
               </p>
             )}
             <div>
               <label
                 htmlFor="master-prod-name"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Nama Produk yang Dijual
               </label>
@@ -1004,13 +989,13 @@ export function MasterDataClient({
                   setDuplicateConfirmTarget(null);
                 }}
                 placeholder="Ketik nama produk jualan"
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
               {!editingProduct && similarMatches.length > 0 && (
                 <div
                   role="status"
                   aria-live="polite"
-                  className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-950"
+                  className="mt-2 rounded-[4px] border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-950"
                 >
                   <p className="flex items-center gap-1.5 font-semibold text-amber-900">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1024,16 +1009,16 @@ export function MasterDataClient({
                         key={match.product.id}
                         className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/80 pt-1.5 first:border-t-0 first:pt-0"
                       >
-                        <span className="text-[#1C1917]">
+                        <span className="text-[#1A1C18]">
                           <strong>{match.product.name}</strong>{' '}
-                          <span className="text-[#57534E] tabular-nums">
+                          <span className="text-[#5F6459] tabular-nums">
                             (stok: {match.product.stock} {match.product.unit})
                           </span>
                         </span>
                         <button
                           type="button"
                           onClick={() => setDuplicateConfirmTarget(match)}
-                          className="min-h-11 cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-medium text-[#0F766E] ring-1 ring-amber-300 transition-colors hover:bg-amber-100"
+                          className="min-h-11 cursor-pointer rounded-[4px] bg-surface px-3 py-1.5 text-xs font-medium text-[#1E4D3B] ring-1 ring-amber-300 transition-colors hover:bg-amber-100"
                         >
                           Tambah ke stok ini
                         </button>
@@ -1047,7 +1032,7 @@ export function MasterDataClient({
               <div>
                 <label
                   htmlFor="master-prod-stock"
-                  className="mb-1 block text-sm font-medium text-[#1C1917]"
+                  className="mb-1 block text-sm font-medium text-[#1A1C18]"
                 >
                   Jumlah Stok
                 </label>
@@ -1059,13 +1044,13 @@ export function MasterDataClient({
                   required
                   value={prodStock}
                   onChange={(e) => setProdStock(e.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                  className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
                 />
               </div>
               <div>
                 <label
                   htmlFor="master-prod-unit"
-                  className="mb-1 block text-sm font-medium text-[#1C1917]"
+                  className="mb-1 block text-sm font-medium text-[#1A1C18]"
                 >
                   Satuan Jual
                 </label>
@@ -1077,13 +1062,13 @@ export function MasterDataClient({
                   value={prodUnit}
                   onChange={(e) => setProdUnit(e.target.value)}
                   placeholder="pcs, porsi, bungkus"
-                  className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                  className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
                 />
               </div>
               <div>
                 <label
                   htmlFor="master-prod-price"
-                  className="mb-1 block text-sm font-medium text-[#1C1917]"
+                  className="mb-1 block text-sm font-medium text-[#1A1C18]"
                 >
                   Harga Jual (Rp)
                 </label>
@@ -1095,14 +1080,14 @@ export function MasterDataClient({
                   value={prodPrice}
                   onChange={(e) => setProdPrice(e.target.value)}
                   placeholder="Harga per satuan"
-                  className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                  className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
                 />
               </div>
             </div>
             <div>
               <label
                 htmlFor="master-prod-aliases"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Singkatan / Nama Lain di Buku Penjualan (opsional, pisahkan koma)
               </label>
@@ -1113,7 +1098,7 @@ export function MasterDataClient({
                 value={prodAliasesText}
                 onChange={(e) => setProdAliasesText(e.target.value)}
                 placeholder="Ketik singkatan yang biasa ditulis di buku catatan"
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -1141,12 +1126,12 @@ export function MasterDataClient({
       >
         <form onSubmit={handleSaveStockAdjust} className="space-y-4">
           {error && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {error}
             </p>
           )}
           <div
-            className="grid grid-cols-2 gap-1 rounded-lg bg-[#F2F0EA] p-1"
+            className="grid grid-cols-2 gap-1 rounded-[4px] border border-border bg-canvas p-1"
             role="tablist"
           >
             <button
@@ -1154,9 +1139,9 @@ export function MasterDataClient({
               role="tab"
               aria-selected={stockMode === 'add'}
               onClick={() => setStockMode('add')}
-              className={`min-h-11 rounded-md text-sm font-medium transition-colors ${stockMode === 'add'
-                ? 'bg-white text-[#1C1917] shadow-2xs'
-                : 'text-[#57534E] hover:text-[#1C1917]'
+              className={`min-h-11 rounded-[3px] text-[13px] font-medium transition-colors ${stockMode === 'add'
+                ? 'bg-accent text-[#F7F3E8]'
+                : 'text-ink-soft hover:bg-[#F1ECDF]'
                 }`}
             >
               Tambah Stok Masuk
@@ -1166,9 +1151,9 @@ export function MasterDataClient({
               role="tab"
               aria-selected={stockMode === 'set'}
               onClick={() => setStockMode('set')}
-              className={`min-h-11 rounded-md text-sm font-medium transition-colors ${stockMode === 'set'
-                ? 'bg-white text-[#1C1917] shadow-2xs'
-                : 'text-[#57534E] hover:text-[#1C1917]'
+              className={`min-h-11 rounded-[3px] text-[13px] font-medium transition-colors ${stockMode === 'set'
+                ? 'bg-accent text-[#F7F3E8]'
+                : 'text-ink-soft hover:bg-[#F1ECDF]'
                 }`}
             >
               Atur Jumlah Akhir
@@ -1178,7 +1163,7 @@ export function MasterDataClient({
           <div>
             <label
               htmlFor="adjust-stock-val"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               {stockMode === 'add'
                 ? `Jumlah Tambahan (${stockTarget?.unit ?? 'pcs'})`
@@ -1197,7 +1182,7 @@ export function MasterDataClient({
                   ? 'Masukkan tambahan stok (gunakan minus untuk mengurangi)'
                   : 'Masukkan total stok fisik saat ini'
               }
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
             />
           </div>
 
@@ -1220,13 +1205,13 @@ export function MasterDataClient({
         description="Catatan penjualan lama tetap tersimpan meskipun produk ini dihapus."
       >
         {error && (
-          <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p className="mb-3 rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
             {error}
           </p>
         )}
-        <p className="text-sm text-[#44403C]">
+        <p className="text-sm text-[#3F433A]">
           Yakin ingin menghapus produk{' '}
-          <strong className="text-[#1C1917]">{deletingProduct?.name}</strong> dari
+          <strong className="text-[#1A1C18]">{deletingProduct?.name}</strong> dari
           daftar produk toko Anda?
         </p>
         <div className="mt-5 flex justify-end gap-2">

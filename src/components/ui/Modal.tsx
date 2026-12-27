@@ -82,29 +82,29 @@ export function Modal({
         }
         pressedOutsideRef.current = false;
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${SIZE_CLASS[size]} max-h-[90dvh] overflow-y-auto rounded-xl border border-[#E5E2DC] bg-white p-0 text-[#1C1917] shadow-lg`}
+      className={`m-auto w-[calc(100%-2rem)] ${SIZE_CLASS[size]} max-h-[90dvh] overflow-y-auto rounded-[6px] border border-border bg-surface p-0 text-ink shadow-[0_24px_60px_-24px_rgba(20,28,22,0.45)]`}
     >
       {open ? (
         <>
-          <div className="flex items-start justify-between gap-4 border-b border-[#EFECE6] px-5 py-4">
+          <div className="flex items-start justify-between gap-4 border-b border-border bg-canvas/50 px-5 py-4">
             <div>
-              <h2 id={titleId} className="text-base font-semibold text-[#1C1917]">
+              <h2 id={titleId} className="font-display text-[18px] leading-snug font-semibold text-ink">
                 {title}
               </h2>
               {description && (
-                <p className="mt-0.5 text-sm text-[#57534E]">{description}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted">{description}</p>
               )}
             </div>
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Tutup dialog"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#57534E] hover:bg-[#F5F3EE] hover:text-[#1C1917]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] text-muted hover:bg-[#EBE5D7] hover:text-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="p-5">{children}</div>
+          <div className="p-5 sm:p-6">{children}</div>
         </>
       ) : null}
     </dialog>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -654,11 +654,12 @@ export function PricelistUploadClient({
   return (
     <div className="space-y-6">
       <Toast toast={toast} onDismiss={() => setToast(null)} />
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#1C1917]">
-          Harga Beli Bahan Baku & Supplier
+      <div className="border-b border-border pb-5">
+        <p className="eyebrow text-muted">Belanja bahan · Supplier</p>
+        <h1 className="mt-2 text-[32px] leading-[1.08] font-semibold text-ink sm:text-[38px]">
+          Harga Beli Bahan Baku &amp; Supplier
         </h1>
-        <p className="mt-1 text-sm text-[#57534E]">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Catat harga belanja bahan mentah dan kebutuhan toko dari berbagai supplier untuk membandingkan harga modal termurah. Data ini terpisah dari stok produk yang Anda jual.
         </p>
       </div>
@@ -666,7 +667,7 @@ export function PricelistUploadClient({
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="flex items-start gap-2.5 rounded-[6px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -676,16 +677,16 @@ export function PricelistUploadClient({
       {success && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+          className="flex items-start gap-2.5 rounded-[6px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{success}</span>
         </div>
       )}
 
-      <Card title="1. Tambah Daftar Harga Bahan dari Supplier">
+      <Card eyebrow="Langkah 1" title="Tambah Daftar Harga Bahan dari Supplier">
         <div
-          className="mb-4 flex flex-wrap gap-1.5 rounded-lg bg-[#F2F0EA] p-1"
+          className="mb-5 flex flex-wrap gap-6 border-b border-border"
           role="tablist"
           aria-label="Metode input harga bahan"
         >
@@ -698,10 +699,10 @@ export function PricelistUploadClient({
               setError(null);
               setSuccess(null);
             }}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors ${
+            className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-0.5 text-sm transition-colors ${
               inputTab === 'text'
-                ? 'bg-white text-[#1C1917] shadow-2xs'
-                : 'text-[#57534E] hover:text-[#1C1917]'
+                ? 'border-accent font-semibold text-ink'
+                : 'border-transparent font-medium text-muted hover:text-ink'
             }`}
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
@@ -716,10 +717,10 @@ export function PricelistUploadClient({
               setError(null);
               setSuccess(null);
             }}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors ${
+            className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-0.5 text-sm transition-colors ${
               inputTab === 'image'
-                ? 'bg-white text-[#1C1917] shadow-2xs'
-                : 'text-[#57534E] hover:text-[#1C1917]'
+                ? 'border-accent font-semibold text-ink'
+                : 'border-transparent font-medium text-muted hover:text-ink'
             }`}
           >
             <ImageIcon className="h-4 w-4" aria-hidden="true" />
@@ -730,10 +731,10 @@ export function PricelistUploadClient({
             role="tab"
             aria-selected={inputTab === 'manual'}
             onClick={handleStartManualInput}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors ${
+            className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-0.5 text-sm transition-colors ${
               inputTab === 'manual'
-                ? 'bg-white text-[#1C1917] shadow-2xs'
-                : 'text-[#57534E] hover:text-[#1C1917]'
+                ? 'border-accent font-semibold text-ink'
+                : 'border-transparent font-medium text-muted hover:text-ink'
             }`}
           >
             <PenLine className="h-4 w-4" aria-hidden="true" />
@@ -746,7 +747,7 @@ export function PricelistUploadClient({
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="pricelist-text"
-                className="block text-sm font-medium text-[#1C1917]"
+                className="block text-sm font-medium text-[#1A1C18]"
               >
                 Teks Daftar Harga Supplier
               </label>
@@ -771,7 +772,7 @@ export function PricelistUploadClient({
               placeholder={
                 'Tempel daftar harga dari supplier bahan baku Anda, misalnya:\nNama Supplier (Lokasi, Kontak)\nDada Ayam 1kg = 52.000\nTepung Roti 1kg = 24.000'
               }
-              className="w-full rounded-lg border border-[#D6D3CC] bg-white p-3.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#0F766E] focus:outline-none"
+              className="w-full rounded-[4px] border border-[#CFC6B3] bg-surface p-3.5 text-sm text-[#1A1C18] placeholder:text-[#7C8175] focus:border-[#1E4D3B] focus:outline-none"
             />
             <div className="mt-4">
               <Button onClick={handleExtract} loading={extracting}>
@@ -786,7 +787,7 @@ export function PricelistUploadClient({
             <div>
               <label
                 htmlFor="pricelist-file"
-                className="mb-1.5 block text-sm font-medium text-[#1C1917]"
+                className="mb-1.5 block text-sm font-medium text-[#1A1C18]"
               >
                 Foto Nota Belanja atau Daftar Harga Supplier (JPEG, PNG, WEBP, maks. 8 MB)
               </label>
@@ -796,19 +797,19 @@ export function PricelistUploadClient({
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
-                className="block w-full rounded-lg border border-[#D6D3CC] bg-white p-2.5 text-sm text-[#44403C] file:mr-4 file:min-h-9 file:rounded-md file:border-0 file:bg-[#F2F0EA] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[#1C1917] hover:file:bg-[#E5E2DC]"
+                className="block w-full rounded-[4px] border border-[#CFC6B3] bg-surface p-2.5 text-sm text-[#3F433A] file:mr-4 file:min-h-9 file:rounded-[4px] file:border-0 file:bg-[#EFE9DB] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[#1A1C18] hover:file:bg-[#DED7C7]"
               />
             </div>
 
             {previewUrl && (
-              <div className="overflow-hidden rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] p-3">
+              <div className="overflow-hidden rounded-[4px] border border-[#DED7C7] bg-[#F9F5EC] p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={previewUrl}
                   alt="Pratinjau foto daftar harga bahan"
                   width={640}
                   height={480}
-                  className="max-h-72 w-auto rounded-md object-contain"
+                  className="max-h-72 w-auto rounded-[4px] object-contain"
                 />
               </div>
             )}
@@ -836,8 +837,8 @@ export function PricelistUploadClient({
       {draftStore && !extracting && (
         <div
           ref={reviewSectionRef}
-          className={`scroll-mt-6 rounded-xl transition-shadow duration-700 ${
-            justExtracted ? 'ring-2 ring-[#0F766E]/45 ring-offset-2 ring-offset-[#F7F6F2]' : ''
+          className={`scroll-mt-6 rounded-[6px] transition-shadow duration-700 ${
+            justExtracted ? 'ring-2 ring-[#1E4D3B]/45 ring-offset-2 ring-offset-[#F4EFE4]' : ''
           }`}
         >
         <Card
@@ -857,7 +858,7 @@ export function PricelistUploadClient({
             <div className="mb-4">
               <label
                 htmlFor="pick-existing-supplier"
-                className="mb-1 block text-xs font-semibold text-[#57534E]"
+                className="mb-1 block text-xs font-semibold text-[#5F6459]"
               >
                 Pilih dari Supplier Anda yang Sudah Ada (opsional)
               </label>
@@ -890,7 +891,7 @@ export function PricelistUploadClient({
                     );
                   }
                 }}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white px-3 text-sm sm:max-w-md"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-sm sm:max-w-md"
               >
                 <option value="">-- Simpan sebagai supplier baru sesuai nama di bawah --</option>
                 {stores.map((s) => (
@@ -907,7 +908,7 @@ export function PricelistUploadClient({
             <div>
               <label
                 htmlFor="store-name"
-                className="mb-1 block text-xs font-semibold text-[#57534E]"
+                className="mb-1 block text-xs font-semibold text-[#5F6459]"
               >
                 Nama Supplier
               </label>
@@ -922,13 +923,13 @@ export function PricelistUploadClient({
                   )
                 }
                 placeholder="Nama tempat belanja bahan"
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
             </div>
             <div>
               <label
                 htmlFor="store-location"
-                className="mb-1 block text-xs font-semibold text-[#57534E]"
+                className="mb-1 block text-xs font-semibold text-[#5F6459]"
               >
                 Lokasi
               </label>
@@ -943,13 +944,13 @@ export function PricelistUploadClient({
                   )
                 }
                 placeholder="Alamat atau pasar"
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
             </div>
             <div>
               <label
                 htmlFor="store-contact"
-                className="mb-1 block text-xs font-semibold text-[#57534E]"
+                className="mb-1 block text-xs font-semibold text-[#5F6459]"
               >
                 Kontak
               </label>
@@ -964,7 +965,7 @@ export function PricelistUploadClient({
                   )
                 }
                 placeholder="Nomor telepon / WA"
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
             </div>
           </div>
@@ -977,7 +978,7 @@ export function PricelistUploadClient({
           >
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                   <th className="py-2.5 pr-3">Nama Bahan Baku / Kebutuhan</th>
                   <th className="py-2.5 pr-3">Harga Beli (Rp)</th>
                   <th className="py-2.5 pr-3">Satuan</th>
@@ -985,7 +986,7 @@ export function PricelistUploadClient({
                   <th className="py-2.5 text-right">Hapus</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2F0EA]">
+              <tbody className="divide-y divide-[#EFE9DB]">
                 {items.map((item) => (
                   <tr key={item.id} className="align-top">
                     <td className="py-2.5 pr-3">
@@ -999,7 +1000,7 @@ export function PricelistUploadClient({
                         onChange={(e) =>
                           updateItem(item.id, { raw_product_name: e.target.value })
                         }
-                        className="min-h-11 w-full rounded-md border border-[#D6D3CC] px-2.5 text-sm"
+                        className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-2.5 text-sm"
                       />
                     </td>
                     <td className="py-2.5 pr-3">
@@ -1013,7 +1014,7 @@ export function PricelistUploadClient({
                         onChange={(e) =>
                           updateItem(item.id, { price: Number(e.target.value) })
                         }
-                        className="min-h-11 w-36 rounded-md border border-[#D6D3CC] px-2.5 text-sm tabular-nums"
+                        className="min-h-11 w-36 rounded-[4px] border border-[#CFC6B3] px-2.5 text-sm tabular-nums"
                       />
                     </td>
                     <td className="py-2.5 pr-3">
@@ -1026,13 +1027,13 @@ export function PricelistUploadClient({
                         onChange={(e) =>
                           updateItem(item.id, { unit: e.target.value })
                         }
-                        className="min-h-11 w-24 rounded-md border border-[#D6D3CC] px-2.5 text-sm"
+                        className="min-h-11 w-24 rounded-[4px] border border-[#CFC6B3] px-2.5 text-sm"
                       />
                     </td>
                     <td className="py-2.5 pr-3">
                       <div className="flex flex-col items-start gap-1 pt-1.5">
                         {item.avg_price !== null ? (
-                          <span className="text-xs text-[#57534E]">
+                          <span className="text-xs text-[#5F6459]">
                             Rata-rata sebelumnya: {formatRupiah(item.avg_price)}
                           </span>
                         ) : (
@@ -1067,7 +1068,7 @@ export function PricelistUploadClient({
             </table>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFECE6] pt-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE3D4] pt-4">
             <Button variant="secondary" size="sm" onClick={addItemRow}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               Tambah Baris Bahan
@@ -1095,61 +1096,34 @@ export function PricelistUploadClient({
       >
         <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div
-            className="flex flex-wrap gap-1 rounded-lg bg-[#F2F0EA] p-1"
+            className="flex flex-wrap gap-6 border-b border-border"
             role="tablist"
             aria-label="Tampilan data harga bahan"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={catalogTab === 'cheapest'}
-              onClick={() => {
-                setCatalogTab('cheapest');
-                setError(null);
-                setSuccess(null);
-              }}
-              className={`min-h-11 rounded-md px-3.5 text-sm font-medium transition-colors ${
-                catalogTab === 'cheapest'
-                  ? 'bg-white text-[#1C1917] shadow-2xs'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
-              }`}
-            >
-              Perbandingan Termurah ({cheapestRows.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={catalogTab === 'history'}
-              onClick={() => {
-                setCatalogTab('history');
-                setError(null);
-                setSuccess(null);
-              }}
-              className={`min-h-11 rounded-md px-3.5 text-sm font-medium transition-colors ${
-                catalogTab === 'history'
-                  ? 'bg-white text-[#1C1917] shadow-2xs'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
-              }`}
-            >
-              Semua Catatan ({entries.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={catalogTab === 'suppliers'}
-              onClick={() => {
-                setCatalogTab('suppliers');
-                setError(null);
-                setSuccess(null);
-              }}
-              className={`min-h-11 rounded-md px-3.5 text-sm font-medium transition-colors ${
-                catalogTab === 'suppliers'
-                  ? 'bg-white text-[#1C1917] shadow-2xs'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
-              }`}
-            >
-              Supplier Saya ({stores.length})
-            </button>
+            {[
+              { key: 'cheapest' as const, label: `Perbandingan Termurah (${cheapestRows.length})` },
+              { key: 'history' as const, label: `Semua Catatan (${entries.length})` },
+              { key: 'suppliers' as const, label: `Supplier Saya (${stores.length})` },
+            ].map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={catalogTab === key}
+                onClick={() => {
+                  setCatalogTab(key);
+                  setError(null);
+                  setSuccess(null);
+                }}
+                className={`-mb-px min-h-11 border-b-2 px-0.5 text-sm transition-colors ${
+                  catalogTab === key
+                    ? 'border-accent font-semibold text-ink'
+                    : 'border-transparent font-medium text-muted hover:text-ink'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -1160,7 +1134,7 @@ export function PricelistUploadClient({
                 aria-label="Filter berdasarkan supplier"
                 value={supplierFilter}
                 onChange={(e) => setSupplierFilter(e.target.value)}
-                className="min-h-11 rounded-lg border border-[#D6D3CC] bg-white px-3 text-sm"
+                className="min-h-11 rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-sm"
               >
                 <option value="">Semua Supplier</option>
                 {stores.map((s) => (
@@ -1172,7 +1146,7 @@ export function PricelistUploadClient({
             )}
             <div className="relative w-full sm:w-64">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#78716C]"
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#7C8175]"
                 aria-hidden="true"
               />
               <input
@@ -1183,7 +1157,7 @@ export function PricelistUploadClient({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari bahan atau supplier..."
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white pr-3 pl-9 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface pr-3 pl-9 text-sm"
               />
             </div>
           </div>
@@ -1205,7 +1179,7 @@ export function PricelistUploadClient({
             >
               <table className="w-full min-w-[660px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                  <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                     <th className="py-2.5 pr-4">Bahan / Kebutuhan</th>
                     <th className="py-2.5 pr-4">Supplier Termurah</th>
                     <th className="py-2.5 pr-4">Harga Termurah</th>
@@ -1214,28 +1188,28 @@ export function PricelistUploadClient({
                     <th className="py-2.5">Terakhir Dicatat</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2F0EA]">
+                <tbody className="divide-y divide-[#EFE9DB]">
                   {cheapestRows.map((row) => (
-                    <tr key={row.key} className="hover:bg-[#FAF9F6]">
-                      <td className="py-3 pr-4 font-semibold text-[#1C1917]">
+                    <tr key={row.key} className="hover:bg-[#F9F5EC]">
+                      <td className="py-3 pr-4 font-semibold text-[#1A1C18]">
                         {row.materialName}
                       </td>
-                      <td className="py-3 pr-4 text-[#44403C]">
+                      <td className="py-3 pr-4 text-[#3F433A]">
                         {row.cheapestSupplier}
                       </td>
-                      <td className="py-3 pr-4 font-semibold text-[#0F766E] tabular-nums">
+                      <td className="py-3 pr-4 font-semibold text-[#1E4D3B] tabular-nums">
                         {formatRupiah(row.cheapestPrice)}{' '}
-                        <span className="font-normal text-[#57534E]">
+                        <span className="font-normal text-[#5F6459]">
                           / {row.unit}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-[#44403C] tabular-nums">
+                      <td className="py-3 pr-4 text-[#3F433A] tabular-nums">
                         {formatRupiah(row.highestPrice)}
                       </td>
-                      <td className="py-3 pr-4 text-[#44403C] tabular-nums">
+                      <td className="py-3 pr-4 text-[#3F433A] tabular-nums">
                         {row.supplierCount}
                       </td>
-                      <td className="py-3 text-[#57534E]">
+                      <td className="py-3 text-[#5F6459]">
                         {formatDate(row.lastUpdated)}
                       </td>
                     </tr>
@@ -1262,7 +1236,7 @@ export function PricelistUploadClient({
             >
               <table className="w-full min-w-[660px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                  <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                     <th className="py-2.5 pr-4">Bahan / Kebutuhan</th>
                     <th className="py-2.5 pr-4">Supplier</th>
                     <th className="py-2.5 pr-4">Harga Beli</th>
@@ -1270,20 +1244,20 @@ export function PricelistUploadClient({
                     <th className="py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2F0EA]">
+                <tbody className="divide-y divide-[#EFE9DB]">
                   {filteredEntries.map((row) => (
-                    <tr key={row.id} className="hover:bg-[#FAF9F6]">
-                      <td className="py-3 pr-4 font-semibold text-[#1C1917]">
+                    <tr key={row.id} className="hover:bg-[#F9F5EC]">
+                      <td className="py-3 pr-4 font-semibold text-[#1A1C18]">
                         {row.raw_product_name}
                       </td>
-                      <td className="py-3 pr-4 text-[#44403C]">{row.store_name}</td>
-                      <td className="py-3 pr-4 font-semibold text-[#1C1917] tabular-nums">
+                      <td className="py-3 pr-4 text-[#3F433A]">{row.store_name}</td>
+                      <td className="py-3 pr-4 font-semibold text-[#1A1C18] tabular-nums">
                         {formatRupiah(row.price)}{' '}
-                        <span className="font-normal text-[#57534E]">
+                        <span className="font-normal text-[#5F6459]">
                           / {row.unit}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-[#57534E]">
+                      <td className="py-3 pr-4 text-[#5F6459]">
                         {formatDate(row.recorded_at)}
                       </td>
                       <td className="py-3 text-right">
@@ -1341,23 +1315,23 @@ export function PricelistUploadClient({
             >
               <table className="w-full min-w-[560px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                  <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                     <th className="py-2.5 pr-4">Nama Supplier</th>
                     <th className="py-2.5 pr-4">Lokasi</th>
                     <th className="py-2.5 pr-4">Kontak</th>
                     <th className="py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2F0EA]">
+                <tbody className="divide-y divide-[#EFE9DB]">
                   {filteredStores.map((s) => (
-                    <tr key={s.id} className="hover:bg-[#FAF9F6]">
-                      <td className="py-3 pr-4 font-semibold text-[#1C1917]">
+                    <tr key={s.id} className="hover:bg-[#F9F5EC]">
+                      <td className="py-3 pr-4 font-semibold text-[#1A1C18]">
                         {s.name}
                       </td>
-                      <td className="py-3 pr-4 text-[#44403C]">
+                      <td className="py-3 pr-4 text-[#3F433A]">
                         {s.location || '-'}
                       </td>
-                      <td className="py-3 pr-4 text-[#44403C]">
+                      <td className="py-3 pr-4 text-[#3F433A]">
                         {s.contact || '-'}
                       </td>
                       <td className="py-3 text-right">
@@ -1405,14 +1379,14 @@ export function PricelistUploadClient({
       >
         <form onSubmit={handleSaveEntryEdit} className="space-y-4">
           {modalError && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {modalError}
             </p>
           )}
           <div>
             <label
               htmlFor="edit-mat-supplier"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Supplier
             </label>
@@ -1421,7 +1395,7 @@ export function PricelistUploadClient({
               name="edit_mat_supplier"
               value={editMatStoreId}
               onChange={(e) => setEditMatStoreId(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-sm"
             >
               {stores.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -1433,7 +1407,7 @@ export function PricelistUploadClient({
           <div>
             <label
               htmlFor="edit-mat-name"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Bahan / Kebutuhan
             </label>
@@ -1444,14 +1418,14 @@ export function PricelistUploadClient({
               required
               value={editMatName}
               onChange={(e) => setEditMatName(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="edit-mat-price"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Harga Beli (Rp)
               </label>
@@ -1463,13 +1437,13 @@ export function PricelistUploadClient({
                 required
                 value={editMatPrice}
                 onChange={(e) => setEditMatPrice(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
               />
             </div>
             <div>
               <label
                 htmlFor="edit-mat-unit"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Satuan
               </label>
@@ -1480,7 +1454,7 @@ export function PricelistUploadClient({
                 required
                 value={editMatUnit}
                 onChange={(e) => setEditMatUnit(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
             </div>
           </div>
@@ -1503,14 +1477,14 @@ export function PricelistUploadClient({
       >
         <form onSubmit={handleSaveSupplier} className="space-y-4">
           {modalError && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {modalError}
             </p>
           )}
           <div>
             <label
               htmlFor="sup-name"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Supplier
             </label>
@@ -1522,13 +1496,13 @@ export function PricelistUploadClient({
               value={supName}
               onChange={(e) => setSupName(e.target.value)}
               placeholder="Nama toko atau agen supplier"
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div>
             <label
               htmlFor="sup-loc"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Lokasi
             </label>
@@ -1539,13 +1513,13 @@ export function PricelistUploadClient({
               value={supLocation}
               onChange={(e) => setSupLocation(e.target.value)}
               placeholder="Alamat atau area"
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div>
             <label
               htmlFor="sup-contact"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Kontak
             </label>
@@ -1556,7 +1530,7 @@ export function PricelistUploadClient({
               value={supContact}
               onChange={(e) => setSupContact(e.target.value)}
               placeholder="Nomor telepon / WA"
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -1578,13 +1552,13 @@ export function PricelistUploadClient({
         description="Tindakan ini tidak dapat dibatalkan."
       >
         {modalError && (
-          <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p className="mb-3 rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
             {modalError}
           </p>
         )}
-        <p className="text-sm text-[#44403C]">
+        <p className="text-sm text-[#3F433A]">
           Yakin ingin menghapus{' '}
-          <strong className="text-[#1C1917]">{deleteTarget?.label}</strong>?
+          <strong className="text-[#1A1C18]">{deleteTarget?.label}</strong>?
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setDeleteTarget(null)}>

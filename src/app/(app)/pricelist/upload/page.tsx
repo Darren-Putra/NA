@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+﻿import { Suspense } from 'react';
 import { getCurrentProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -57,10 +57,10 @@ export default function PricelistUploadPage() {
     <Suspense
       fallback={
         <div className="space-y-4" role="status" aria-live="polite">
-          <p className="text-sm text-[#57534E]">
+          <p className="eyebrow text-muted">
             Memuat daftar harga bahan baku dan supplier...
           </p>
-          <div className="h-56 animate-pulse rounded-xl bg-white" />
+          <div className="h-56 animate-pulse rounded-[6px] border border-border bg-surface" />
         </div>
       }
     >

@@ -8,11 +8,11 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  green: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  blue: 'bg-sky-50 text-sky-800 border-sky-200',
-  amber: 'bg-amber-50 text-amber-900 border-amber-200',
-  red: 'bg-red-50 text-red-800 border-red-200',
-  gray: 'bg-stone-100 text-stone-700 border-stone-200',
+  green: 'bg-[#DCE7DE] text-[#1E4D3B] border-[#A9C4B2]',
+  blue: 'bg-[#E1EBEE] text-[#1F4A59] border-[#A9C3CC]',
+  amber: 'bg-[#F5E9CF] text-[#7A5A1A] border-[#DCC48D]',
+  red: 'bg-[#F6E0DA] text-[#8E2F1F] border-[#E0B3A7]',
+  gray: 'bg-[#ECE6D8] text-[#4A4E44] border-[#CFC6B3]',
 };
 
 export function Badge({
@@ -23,7 +23,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`inline-flex items-center rounded-[3px] border px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.06em] uppercase ${VARIANT_CLASSES[variant]} ${className}`}
       {...props}
     >
       {children}

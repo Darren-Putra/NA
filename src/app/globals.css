@@ -1,21 +1,40 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-canvas: #F7F6F2;
-  --color-surface: #FFFFFF;
-  --color-ink: #1C1917;
-  --color-muted: #57534E;
-  --color-border: #E5E2DC;
-  --color-accent: #0F766E;
-  --color-accent-hover: #115E59;
+  --color-canvas: #F4EFE4;
+  --color-surface: #FFFDF8;
+  --color-ink: #1A1C18;
+  --color-ink-soft: #3F433A;
+  --color-muted: #5F6459;
+  --color-border: #DED7C7;
+  --color-border-strong: #CFC6B3;
+  --color-accent: #1E4D3B;
+  --color-accent-hover: #173B2D;
+  --color-accent-soft: #DCE7DE;
+  --color-accent-ring: #A9C4B2;
+  --color-gold: #B8862F;
+  --color-gold-soft: #F5E9CF;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
   body {
-    background-color: #F7F6F2;
-    color: #1C1917;
+    background-color: #F4EFE4;
+    color: #1A1C18;
+    background-image: radial-gradient(rgba(26, 28, 24, 0.035) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
   }
 
   button:not(:disabled),
@@ -36,7 +55,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0F766E;
+    outline: 2px solid #1E4D3B;
     outline-offset: 2px;
   }
 
@@ -45,9 +64,33 @@
   }
 
   dialog::backdrop {
-    background: rgb(0 0 0 / 0.45);
+    background: rgb(20 24 20 / 0.5);
     overflow: hidden;
     overscroll-behavior: contain;
+  }
+}
+
+@layer utilities {
+  .eyebrow {
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .ledger-rule {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgba(26, 28, 24, 0.07) 31px,
+      rgba(26, 28, 24, 0.07) 32px
+    );
+  }
+
+  .paper-inset {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
 }
 

@@ -277,7 +277,7 @@ async function DashboardContent() {
       {migrationPending && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          className="flex items-start gap-2.5 rounded-[6px] border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <span>
@@ -286,16 +286,19 @@ async function DashboardContent() {
         </div>
       )}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-[#1C1917]">
+          <p className="eyebrow text-muted">
+            Dasbor toko · {formatDate(todayStr)}
+          </p>
+          <h1 className="mt-2 text-[34px] leading-[1.08] font-semibold text-ink sm:text-[40px]">
             {shopTitle}
           </h1>
-          <p className="mt-1 text-sm text-[#57534E]">
-            Ringkasan penjualan harian, ketersediaan stok produk jual, dan harga beli bahan baku toko Anda.
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+            Ringkasan penjualan harian, stok produk jual, dan harga beli bahan baku toko Anda.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <ShopSettingsButton
             ownerName={current.profile.full_name ?? ''}
             shopName={current.profile.shop_name ?? ''}
@@ -303,7 +306,7 @@ async function DashboardContent() {
           />
           <Link
             href="/income/scan"
-            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-[#0F766E] px-4 text-sm font-medium text-white hover:bg-[#115E59]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[4px] border border-transparent bg-accent px-4 text-sm font-semibold whitespace-nowrap text-[#F7F3E8] shadow-[0_1px_0_rgba(16,44,33,0.35)] transition-colors hover:bg-accent-hover"
           >
             <ReceiptText className="h-4 w-4" aria-hidden="true" />
             Catat Penjualan
@@ -317,14 +320,14 @@ async function DashboardContent() {
           label="Penjualan Hari Ini"
           value={formatRupiah(todayIncome)}
           hint={`${todayTxCount} catatan pada ${formatDate(todayStr)}`}
-          icon={<Wallet className="h-5 w-5 text-[#0F766E]" />}
+          icon={<Wallet className="h-4 w-4 text-accent" />}
           tone="accent"
         />
         <StatCard
           label="Penjualan Bulan Ini"
           value={formatRupiah(monthIncome)}
           hint={`${monthTxCount} catatan sejak ${formatDate(monthStartStr)}`}
-          icon={<CalendarRange className="h-5 w-5" />}
+          icon={<CalendarRange className="h-4 w-4" />}
         />
         <StatCard
           label="Stok Produk Jual"
@@ -338,8 +341,8 @@ async function DashboardContent() {
           }
           icon={
             <Package
-              className={`h-5 w-5 ${
-                lowStockProducts.length > 0 ? 'text-amber-600' : 'text-[#57534E]'
+              className={`h-4 w-4 ${
+                lowStockProducts.length > 0 ? 'text-gold' : 'text-muted'
               }`}
             />
           }
@@ -349,14 +352,15 @@ async function DashboardContent() {
 
       {/* Ketersediaan Stok Produk Jual */}
       <Card
+        eyebrow="Katalog jual"
         title="Kondisi Stok Produk yang Dijual"
         description="Stok otomatis berkurang setiap kali Anda menyimpan catatan penjualan harian."
         action={
           <Link
             href="/master"
-            className="inline-flex min-h-11 items-center rounded-lg border border-[#D6D3CC] bg-white px-3.5 text-sm font-medium text-[#1C1917] hover:bg-[#F5F3EE]"
+            className="inline-flex min-h-10 items-center rounded-[4px] border border-border-strong bg-surface px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-[#F1ECDF]"
           >
-            Kelola Stok & Harga Jual
+            Kelola Stok &amp; Harga Jual
           </Link>
         }
       >
@@ -368,7 +372,7 @@ async function DashboardContent() {
             action={
               <Link
                 href="/master"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0F766E] px-4 text-sm font-medium text-white hover:bg-[#115E59]"
+                className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-accent px-4 text-sm font-semibold text-[#F7F3E8] hover:bg-accent-hover"
               >
                 Tambah Produk Jual
               </Link>
@@ -383,23 +387,23 @@ async function DashboardContent() {
           >
             <table className="w-full min-w-[540px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
-                  <th className="py-2.5 pr-4">Produk Jual</th>
-                  <th className="py-2.5 pr-4">Sisa Stok</th>
-                  <th className="py-2.5 pr-4">Harga Jual</th>
-                  <th className="py-2.5">Status Stok</th>
+                <tr className="border-b border-ink/15">
+                  <th className="eyebrow py-2.5 pr-4 font-medium text-muted">Produk Jual</th>
+                  <th className="eyebrow py-2.5 pr-4 font-medium text-muted">Sisa Stok</th>
+                  <th className="eyebrow py-2.5 pr-4 font-medium text-muted">Harga Jual</th>
+                  <th className="eyebrow py-2.5 font-medium text-muted">Status Stok</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2F0EA]">
+              <tbody className="divide-y divide-border">
                 {productRows.slice(0, 8).map((prod) => (
-                  <tr key={prod.id} className="hover:bg-[#FAF9F6]">
-                    <td className="py-3 pr-4 font-semibold text-[#1C1917]">
+                  <tr key={prod.id} className="transition-colors hover:bg-canvas/60">
+                    <td className="py-3 pr-4 font-semibold text-ink">
                       {prod.name}
                     </td>
-                    <td className="py-3 pr-4 font-semibold text-[#1C1917] tabular-nums">
+                    <td className="py-3 pr-4 font-mono text-[13px] font-medium text-ink tabular-nums">
                       {prod.stock} {prod.unit}
                     </td>
-                    <td className="py-3 pr-4 text-[#44403C] tabular-nums">
+                    <td className="py-3 pr-4 font-mono text-[13px] text-ink-soft tabular-nums">
                       {prod.default_price !== null
                         ? `${formatRupiah(prod.default_price)} / ${prod.unit}`
                         : '-'}
@@ -423,12 +427,13 @@ async function DashboardContent() {
 
       {/* Perbandingan Harga Beli Bahan Baku / Kebutuhan */}
       <Card
+        eyebrow="Belanja bahan"
         title="Harga Beli Bahan Baku Termurah"
         description="Perbandingan harga belanja bahan mentah dan kebutuhan toko dari daftar supplier Anda (terpisah dari produk jual)."
         action={
           <Link
             href="/pricelist/upload"
-            className="inline-flex min-h-11 items-center rounded-lg border border-[#D6D3CC] bg-white px-3.5 text-sm font-medium text-[#1C1917] hover:bg-[#F5F3EE]"
+            className="inline-flex min-h-10 items-center rounded-[4px] border border-border-strong bg-surface px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-[#F1ECDF]"
           >
             Catat Harga Bahan
           </Link>
@@ -442,7 +447,7 @@ async function DashboardContent() {
             action={
               <Link
                 href="/pricelist/upload"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0F766E] px-4 text-sm font-medium text-white hover:bg-[#115E59]"
+                className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-accent px-4 text-sm font-semibold text-[#F7F3E8] hover:bg-accent-hover"
               >
                 Catat Harga Bahan Supplier
               </Link>
@@ -457,37 +462,37 @@ async function DashboardContent() {
           >
             <table className="w-full min-w-[680px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
-                  <th className="py-2.5 pr-4">Bahan / Kebutuhan</th>
-                  <th className="py-2.5 pr-4">Supplier Termurah</th>
-                  <th className="py-2.5 pr-4">Harga Termurah</th>
-                  <th className="py-2.5 pr-4">Harga Tertinggi</th>
-                  <th className="py-2.5 pr-4">Jumlah Supplier</th>
-                  <th className="py-2.5">Terakhir Dicatat</th>
+                <tr className="border-b border-ink/15">
+                  <th className="eyebrow py-2.5 pr-4 font-medium text-muted">Bahan / Kebutuhan</th>
+                  <th className="eyebrow py-2.5 pr-4 font-medium text-muted">Supplier Termurah</th>
+                  <th className="eyebrow py-2.5 pr-4 font-medium text-muted">Harga Termurah</th>
+                  <th className="eyebrow py-2.5 pr-4 font-medium text-muted">Harga Tertinggi</th>
+                  <th className="eyebrow py-2.5 pr-4 font-medium text-muted">Jml Supplier</th>
+                  <th className="eyebrow py-2.5 font-medium text-muted">Terakhir Dicatat</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2F0EA]">
+              <tbody className="divide-y divide-border">
                 {cheapestMaterials.map((row) => (
-                  <tr key={row.key} className="hover:bg-[#FAF9F6]">
-                    <td className="py-3 pr-4 font-semibold text-[#1C1917]">
+                  <tr key={row.key} className="transition-colors hover:bg-canvas/60">
+                    <td className="py-3 pr-4 font-semibold text-ink">
                       {row.materialName}
                     </td>
-                    <td className="py-3 pr-4 text-[#44403C]">
+                    <td className="py-3 pr-4 text-ink-soft">
                       {row.cheapestSupplier}
                     </td>
-                    <td className="py-3 pr-4 font-semibold text-[#0F766E] tabular-nums">
+                    <td className="py-3 pr-4 font-mono text-[13px] font-medium text-accent tabular-nums">
                       {formatRupiah(row.cheapestPrice)}{' '}
-                      <span className="font-normal text-[#57534E]">
+                      <span className="font-sans text-xs font-normal text-muted">
                         / {row.unit}
                       </span>
                     </td>
-                    <td className="py-3 pr-4 text-[#44403C] tabular-nums">
+                    <td className="py-3 pr-4 font-mono text-[13px] text-ink-soft tabular-nums">
                       {formatRupiah(row.highestPrice)}
                     </td>
-                    <td className="py-3 pr-4 text-[#44403C] tabular-nums">
+                    <td className="py-3 pr-4 font-mono text-[13px] text-ink-soft tabular-nums">
                       {row.supplierCount}
                     </td>
-                    <td className="py-3 text-[#57534E]">
+                    <td className="py-3 text-[13px] text-muted">
                       {formatDate(row.lastUpdated)}
                     </td>
                   </tr>
@@ -515,11 +520,11 @@ export default function DashboardPage() {
     <Suspense
       fallback={
         <div className="space-y-4" role="status" aria-live="polite">
-          <p className="text-sm text-[#57534E]">Memuat ringkasan toko Anda...</p>
+          <p className="eyebrow text-muted">Memuat ringkasan toko...</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="h-28 animate-pulse rounded-xl bg-white" />
-            <div className="h-28 animate-pulse rounded-xl bg-white" />
-            <div className="h-28 animate-pulse rounded-xl bg-white" />
+            <div className="h-28 animate-pulse rounded-[6px] border border-border bg-surface" />
+            <div className="h-28 animate-pulse rounded-[6px] border border-border bg-surface" />
+            <div className="h-28 animate-pulse rounded-[6px] border border-border bg-surface" />
           </div>
         </div>
       }

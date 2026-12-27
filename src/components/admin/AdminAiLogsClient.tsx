@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Fragment, useState, type FormEvent } from 'react';
 import {
@@ -126,12 +126,13 @@ export function AdminAiLogsClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#1C1917]">
-            Log Sistem & Pengaturan
+      <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="eyebrow text-muted">Administrasi · Log AI</p>
+          <h1 className="mt-2 text-[32px] leading-[1.08] font-semibold text-ink sm:text-[38px]">
+            Log Sistem &amp; Pengaturan
           </h1>
-          <p className="mt-1 text-sm text-[#57534E]">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
             Pantau riwayat pembacaan buku penjualan serta daftar harga bahan dari seluruh toko, dan sesuaikan pengaturan bila diperlukan.
           </p>
         </div>
@@ -156,7 +157,7 @@ export function AdminAiLogsClient({
           label="Tingkat Keberhasilan"
           value={`${successRate}%`}
           hint={`${successCount} dari ${totalRequests} berhasil`}
-          icon={<CheckCircle2 className="h-5 w-5 text-[#0F766E]" />}
+          icon={<CheckCircle2 className="h-5 w-5 text-[#1E4D3B]" />}
           tone="accent"
         />
         <StatCard
@@ -181,7 +182,7 @@ export function AdminAiLogsClient({
           {error && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+              className="mb-4 flex items-start gap-2 rounded-[4px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
@@ -190,7 +191,7 @@ export function AdminAiLogsClient({
           {success && (
             <div
               role="status"
-              className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-900"
+              className="mb-4 flex items-start gap-2 rounded-[4px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-900"
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{success}</span>
@@ -201,7 +202,7 @@ export function AdminAiLogsClient({
             <div>
               <label
                 htmlFor="pricelist-prompt"
-                className="mb-1.5 block text-sm font-medium text-[#1C1917]"
+                className="mb-1.5 block text-sm font-medium text-[#1A1C18]"
               >
                 Instruksi Pembacaan Harga Bahan Supplier
               </label>
@@ -211,14 +212,14 @@ export function AdminAiLogsClient({
                 required
                 value={pricelistPrompt}
                 onChange={(e) => setPricelistPrompt(e.target.value)}
-                className="w-full rounded-lg border border-[#D6D3CC] bg-white p-3 text-sm"
+                className="w-full rounded-[4px] border border-[#CFC6B3] bg-surface p-3 text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="income-prompt"
-                className="mb-1.5 block text-sm font-medium text-[#1C1917]"
+                className="mb-1.5 block text-sm font-medium text-[#1A1C18]"
               >
                 Instruksi Pembacaan Buku Penjualan Harian
               </label>
@@ -228,7 +229,7 @@ export function AdminAiLogsClient({
                 required
                 value={incomePrompt}
                 onChange={(e) => setIncomePrompt(e.target.value)}
-                className="w-full rounded-lg border border-[#D6D3CC] bg-white p-3 text-sm"
+                className="w-full rounded-[4px] border border-[#CFC6B3] bg-surface p-3 text-sm"
               />
             </div>
 
@@ -236,7 +237,7 @@ export function AdminAiLogsClient({
               <div>
                 <label
                   htmlFor="fuzzy-threshold"
-                  className="mb-1.5 block text-sm font-medium text-[#1C1917]"
+                  className="mb-1.5 block text-sm font-medium text-[#1A1C18]"
                 >
                   Ambang Kemiripan Nama Barang (0 sampai 1)
                 </label>
@@ -249,13 +250,13 @@ export function AdminAiLogsClient({
                   required
                   value={fuzzyThreshold}
                   onChange={(e) => setFuzzyThreshold(e.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                  className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
                 />
               </div>
               <div>
                 <label
                   htmlFor="anomaly-percent"
-                  className="mb-1.5 block text-sm font-medium text-[#1C1917]"
+                  className="mb-1.5 block text-sm font-medium text-[#1A1C18]"
                 >
                   Batas Peringatan Perubahan Harga Bahan (%)
                 </label>
@@ -268,7 +269,7 @@ export function AdminAiLogsClient({
                   required
                   value={anomalyPercent}
                   onChange={(e) => setAnomalyPercent(e.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                  className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
                 />
               </div>
             </div>
@@ -302,7 +303,7 @@ export function AdminAiLogsClient({
           >
             <table className="w-full min-w-[780px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                   <th className="py-2.5 pr-3">Waktu</th>
                   <th className="py-2.5 pr-3">Toko / Pemilik</th>
                   <th className="py-2.5 pr-3">Jenis Aktivitas</th>
@@ -313,21 +314,21 @@ export function AdminAiLogsClient({
                   <th className="py-2.5">Keterangan Kendala</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2F0EA]">
+              <tbody className="divide-y divide-[#EFE9DB]">
                 {logs.map((log) => {
                   const hasError = Boolean(log.error_message?.trim());
                   const isExpanded = Boolean(expandedLogIds[log.id]);
 
                   return (
                     <Fragment key={log.id}>
-                      <tr className="hover:bg-[#FAF9F6]">
-                        <td className="py-2.5 pr-3 whitespace-nowrap text-xs text-[#57534E]">
+                      <tr className="hover:bg-[#F9F5EC]">
+                        <td className="py-2.5 pr-3 whitespace-nowrap text-xs text-[#5F6459]">
                           {formatDateTime(log.created_at)}
                         </td>
-                        <td className="py-2.5 pr-3 font-medium text-[#1C1917]">
+                        <td className="py-2.5 pr-3 font-medium text-[#1A1C18]">
                           {log.user_name}
                         </td>
-                        <td className="py-2.5 pr-3 text-[#44403C]">
+                        <td className="py-2.5 pr-3 text-[#3F433A]">
                           {log.endpoint === 'extract_income'
                             ? 'Buku Penjualan Harian'
                             : 'Daftar Harga Bahan'}
@@ -364,7 +365,7 @@ export function AdminAiLogsClient({
                                     : 'Lihat pesan kendala penuh'
                                 }
                                 onClick={() => toggleExpand(log.id)}
-                                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2.5 text-xs font-medium text-red-800 hover:bg-red-100 active:bg-red-200"
+                                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[4px] border border-red-200 bg-red-50 px-2.5 text-xs font-medium text-red-800 hover:bg-red-100 active:bg-red-200"
                               >
                                 {isExpanded ? (
                                   <>
@@ -380,14 +381,14 @@ export function AdminAiLogsClient({
                               </button>
                             </div>
                           ) : (
-                            <span className="text-xs text-[#57534E]">-</span>
+                            <span className="text-xs text-[#5F6459]">-</span>
                           )}
                         </td>
                       </tr>
                       {hasError && isExpanded && (
                         <tr className="bg-red-50/50">
                           <td colSpan={8} className="px-4 py-3">
-                            <div className="rounded-lg border border-red-200 bg-white p-3.5">
+                            <div className="rounded-[4px] border border-red-200 bg-surface p-3.5">
                               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-xs font-semibold text-red-800">
                                   Detail Lengkap Pesan Kendala
@@ -397,11 +398,11 @@ export function AdminAiLogsClient({
                                   onClick={() =>
                                     handleCopyError(log.id, log.error_message ?? '')
                                   }
-                                  className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[#D6D3CC] bg-white px-3 text-xs font-medium text-[#1C1917] hover:bg-[#F5F3EE]"
+                                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-xs font-medium text-[#1A1C18] hover:bg-[#F1ECDF]"
                                 >
                                   {copiedLogId === log.id ? (
                                     <>
-                                      <Check className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                                      <Check className="h-3.5 w-3.5 text-[#1E4D3B]" aria-hidden="true" />
                                       Tersalin
                                     </>
                                   ) : (
@@ -412,7 +413,7 @@ export function AdminAiLogsClient({
                                   )}
                                 </button>
                               </div>
-                              <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-[#FAF9F6] p-3 font-mono text-xs text-red-900">
+                              <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-[4px] bg-[#F9F5EC] p-3 font-mono text-xs text-red-900">
                                 {log.error_message}
                               </pre>
                             </div>

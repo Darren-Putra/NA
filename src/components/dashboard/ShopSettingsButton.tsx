@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -75,7 +75,7 @@ export function ShopSettingsButton({
         }
         className="whitespace-nowrap"
       >
-        <Store className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+        <Store className="h-4 w-4 text-[#1E4D3B]" aria-hidden="true" />
         Pengaturan Toko
       </Button>
 
@@ -94,7 +94,7 @@ export function ShopSettingsButton({
           {error && (
             <p
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+              className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
             >
               {error}
             </p>
@@ -102,7 +102,7 @@ export function ShopSettingsButton({
           <div>
             <label
               htmlFor="dash-shop-name"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Toko / Usaha
             </label>
@@ -113,13 +113,13 @@ export function ShopSettingsButton({
               value={draftShopName}
               onChange={(e) => setDraftShopName(e.target.value)}
               placeholder="Ketik nama toko Anda"
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div>
             <label
               htmlFor="dash-owner-name"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Pemilik
             </label>
@@ -130,7 +130,7 @@ export function ShopSettingsButton({
               required
               value={draftOwnerName}
               onChange={(e) => setDraftOwnerName(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">

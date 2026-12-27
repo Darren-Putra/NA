@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -419,7 +419,8 @@ export function MyDataSection({
   return (
     <>
       <Card
-        title="Riwayat Catatan Toko Saya"
+        eyebrow="Arsip toko"
+        title="Riwayat Catatan Toko"
         description="Filter berdasarkan tanggal, telusuri seluruh catatan, atau ekspor laporan ke CSV."
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -428,7 +429,7 @@ export function MyDataSection({
               Ekspor CSV
             </Button>
             <div
-              className="inline-flex rounded-lg bg-[#F2F0EA] p-1"
+              className="flex items-center gap-5 border-b border-border"
               role="tablist"
               aria-label="Pilih riwayat toko"
             >
@@ -441,10 +442,10 @@ export function MyDataSection({
                   setPage(1);
                   void fetchHistory('income', fromDate, toDate, 1);
                 }}
-                className={`min-h-11 rounded-md px-3 text-xs font-medium transition-colors ${
+                className={`-mb-px min-h-10 border-b-2 px-0.5 text-[13px] transition-colors ${
                   tab === 'income'
-                    ? 'bg-white text-[#1C1917] shadow-2xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
+                    ? 'border-accent font-semibold text-ink'
+                    : 'border-transparent font-medium text-muted hover:text-ink'
                 }`}
               >
                 Penjualan ({incomeTotal})
@@ -458,10 +459,10 @@ export function MyDataSection({
                   setPage(1);
                   void fetchHistory('price', fromDate, toDate, 1);
                 }}
-                className={`min-h-11 rounded-md px-3 text-xs font-medium transition-colors ${
+                className={`-mb-px min-h-10 border-b-2 px-0.5 text-[13px] transition-colors ${
                   tab === 'price'
-                    ? 'bg-white text-[#1C1917] shadow-2xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
+                    ? 'border-accent font-semibold text-ink'
+                    : 'border-transparent font-medium text-muted hover:text-ink'
                 }`}
               >
                 Harga Bahan ({priceTotal})
@@ -471,7 +472,7 @@ export function MyDataSection({
         }
       >
         {/* Filter Rentang Tanggal + Preset */}
-        <div className="mb-5 flex flex-col gap-3 rounded-xl border border-[#EFECE6] bg-[#FAF9F6] p-3.5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mb-5 flex flex-col gap-3 rounded-[6px] border border-[#EAE3D4] bg-[#F9F5EC] p-3.5 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-wrap gap-1.5">
             {(
               [
@@ -485,10 +486,10 @@ export function MyDataSection({
                 key={key}
                 type="button"
                 onClick={() => applyPreset(key)}
-                className={`min-h-11 rounded-lg border px-3 text-xs font-medium transition-colors ${
+                className={`min-h-11 rounded-[4px] border px-3 text-xs font-medium transition-colors ${
                   activePreset === key
-                    ? 'border-[#0F766E] bg-[#CCFBF1] text-[#115E59]'
-                    : 'border-[#D6D3CC] bg-white text-[#44403C] hover:bg-[#F5F3EE]'
+                    ? 'border-[#1E4D3B] bg-[#DCE7DE] text-[#173B2D]'
+                    : 'border-[#CFC6B3] bg-surface text-[#3F433A] hover:bg-[#F1ECDF]'
                 }`}
               >
                 {label}
@@ -500,7 +501,7 @@ export function MyDataSection({
             <div>
               <label
                 htmlFor="history-from-date"
-                className="mb-1 block text-xs font-medium text-[#57534E]"
+                className="mb-1 block text-xs font-medium text-[#5F6459]"
               >
                 Dari Tanggal
               </label>
@@ -516,13 +517,13 @@ export function MyDataSection({
                   setPage(1);
                   void fetchHistory(tab, val, toDate, 1);
                 }}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white px-3 text-xs"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-xs"
               />
             </div>
             <div>
               <label
                 htmlFor="history-to-date"
-                className="mb-1 block text-xs font-medium text-[#57534E]"
+                className="mb-1 block text-xs font-medium text-[#5F6459]"
               >
                 Sampai Tanggal
               </label>
@@ -538,7 +539,7 @@ export function MyDataSection({
                   setPage(1);
                   void fetchHistory(tab, fromDate, val, 1);
                 }}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white px-3 text-xs"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-xs"
               />
             </div>
           </div>
@@ -547,14 +548,14 @@ export function MyDataSection({
         {listError && (
           <p
             role="alert"
-            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+            className="mb-4 rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
           >
             {listError}
           </p>
         )}
 
         {loadingList ? (
-          <div className="py-10 text-center text-sm text-[#57534E]" role="status">
+          <div className="py-10 text-center text-sm text-[#5F6459]" role="status">
             Memuat riwayat catatan...
           </div>
         ) : tab === 'income' ? (
@@ -580,7 +581,7 @@ export function MyDataSection({
                 ) : (
                   <Link
                     href="/income/scan"
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0F766E] px-4 text-sm font-medium text-white hover:bg-[#115E59]"
+                    className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#1E4D3B] px-4 text-sm font-medium text-white hover:bg-[#173B2D]"
                   >
                     Catat Buku Penjualan
                   </Link>
@@ -596,23 +597,23 @@ export function MyDataSection({
             >
               <table className="w-full min-w-[620px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                  <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                     <th className="py-2.5 pr-4">Tanggal</th>
                     <th className="py-2.5 pr-4">Ringkasan Barang Terjual</th>
                     <th className="py-2.5 pr-4">Total Penjualan</th>
                     <th className="py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2F0EA]">
+                <tbody className="divide-y divide-[#EFE9DB]">
                   {incomeLogs.map((row) => (
-                    <tr key={row.id} className="hover:bg-[#FAF9F6]">
-                      <td className="py-3 pr-4 font-medium whitespace-nowrap text-[#1C1917]">
+                    <tr key={row.id} className="hover:bg-[#F9F5EC]">
+                      <td className="py-3 pr-4 font-medium whitespace-nowrap text-[#1A1C18]">
                         {formatDate(row.date)}
                       </td>
-                      <td className="py-3 pr-4 text-[#44403C]">
+                      <td className="py-3 pr-4 text-[#3F433A]">
                         {row.item_summary}
                       </td>
-                      <td className="py-3 pr-4 font-semibold whitespace-nowrap text-[#1C1917] tabular-nums">
+                      <td className="py-3 pr-4 font-semibold whitespace-nowrap text-[#1A1C18] tabular-nums">
                         {formatRupiah(row.total_amount)}
                       </td>
                       <td className="py-3 text-right">
@@ -682,7 +683,7 @@ export function MyDataSection({
               ) : (
                 <Link
                   href="/pricelist/upload"
-                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0F766E] px-4 text-sm font-medium text-white hover:bg-[#115E59]"
+                  className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#1E4D3B] px-4 text-sm font-medium text-white hover:bg-[#173B2D]"
                 >
                   Catat Harga Bahan
                 </Link>
@@ -698,7 +699,7 @@ export function MyDataSection({
           >
             <table className="w-full min-w-[620px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                   <th className="py-2.5 pr-4">Bahan / Kebutuhan</th>
                   <th className="py-2.5 pr-4">Supplier</th>
                   <th className="py-2.5 pr-4">Harga Beli</th>
@@ -706,10 +707,10 @@ export function MyDataSection({
                   <th className="py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2F0EA]">
+              <tbody className="divide-y divide-[#EFE9DB]">
                 {priceEntries.map((row) => (
-                  <tr key={row.id} className="hover:bg-[#FAF9F6]">
-                    <td className="py-3 pr-4 font-medium text-[#1C1917]">
+                  <tr key={row.id} className="hover:bg-[#F9F5EC]">
+                    <td className="py-3 pr-4 font-medium text-[#1A1C18]">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span>{row.raw_product_name}</span>
                         {row.is_price_anomaly && (
@@ -717,14 +718,14 @@ export function MyDataSection({
                         )}
                       </div>
                     </td>
-                    <td className="py-3 pr-4 text-[#44403C]">{row.store_name}</td>
-                    <td className="py-3 pr-4 font-semibold text-[#1C1917] tabular-nums">
+                    <td className="py-3 pr-4 text-[#3F433A]">{row.store_name}</td>
+                    <td className="py-3 pr-4 font-semibold text-[#1A1C18] tabular-nums">
                       {formatRupiah(row.price)}
                       {row.unit ? (
-                        <span className="font-normal text-[#57534E]"> / {row.unit}</span>
+                        <span className="font-normal text-[#5F6459]"> / {row.unit}</span>
                       ) : null}
                     </td>
-                    <td className="py-3 pr-4 text-[#57534E]">
+                    <td className="py-3 pr-4 text-[#5F6459]">
                       {formatDate(row.recorded_at)}
                     </td>
                     <td className="py-3 text-right">
@@ -766,8 +767,8 @@ export function MyDataSection({
 
         {/* Pagination Controls */}
         {activeTotal > 0 && (
-          <div className="mt-4 flex flex-col gap-3 border-t border-[#EFECE6] pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-[#57534E] tabular-nums">
+          <div className="mt-4 flex flex-col gap-3 border-t border-[#EAE3D4] pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-[#5F6459] tabular-nums">
               Halaman {page} dari {totalPages} ({activeTotal} catatan)
             </p>
             <div className="flex items-center gap-2">
@@ -814,36 +815,36 @@ export function MyDataSection({
       >
         {viewingIncome && (
           <div className="space-y-4">
-            <div className="divide-y divide-[#F2F0EA] rounded-lg border border-[#E5E2DC]">
+            <div className="divide-y divide-[#EFE9DB] rounded-[4px] border border-[#DED7C7]">
               {viewingIncome.items.map((it) => (
                 <div
                   key={it.id}
                   className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
                 >
                   <div>
-                    <p className="font-medium text-[#1C1917]">{it.raw_item_name}</p>
-                    <p className="text-xs text-[#57534E]">
+                    <p className="font-medium text-[#1A1C18]">{it.raw_item_name}</p>
+                    <p className="text-xs text-[#5F6459]">
                       {it.qty} x {formatRupiah(it.unit_price)}
                     </p>
                   </div>
-                  <p className="font-semibold text-[#1C1917] tabular-nums">
+                  <p className="font-semibold text-[#1A1C18] tabular-nums">
                     {formatRupiah(it.subtotal)}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-1.5 border-t border-[#EFECE6] pt-3 text-sm">
-              <div className="flex items-center justify-between text-[#57534E]">
+            <div className="space-y-1.5 border-t border-[#EAE3D4] pt-3 text-sm">
+              <div className="flex items-center justify-between text-[#5F6459]">
                 <span>Subtotal Item</span>
-                <span className="font-medium text-[#1C1917] tabular-nums">
+                <span className="font-medium text-[#1A1C18] tabular-nums">
                   {formatRupiah(
                     viewingIncome.items.reduce((sum, it) => sum + Number(it.subtotal || 0), 0)
                   )}
                 </span>
               </div>
               {viewingIncome.discount_amount > 0 && (
-                <div className="flex items-center justify-between text-[#57534E]">
+                <div className="flex items-center justify-between text-[#5F6459]">
                   <span>Diskon (-)</span>
                   <span className="font-medium text-red-700 tabular-nums">
                     -{formatRupiah(viewingIncome.discount_amount)}
@@ -851,14 +852,14 @@ export function MyDataSection({
                 </div>
               )}
               {viewingIncome.extra_fee_amount > 0 && (
-                <div className="flex items-center justify-between text-[#57534E]">
+                <div className="flex items-center justify-between text-[#5F6459]">
                   <span>Biaya Tambahan (+)</span>
-                  <span className="font-medium text-[#0F766E] tabular-nums">
+                  <span className="font-medium text-[#1E4D3B] tabular-nums">
                     +{formatRupiah(viewingIncome.extra_fee_amount)}
                   </span>
                 </div>
               )}
-              <div className="flex items-center justify-between border-t border-[#EFECE6] pt-2 text-base font-bold text-[#1C1917]">
+              <div className="flex items-center justify-between border-t border-[#EAE3D4] pt-2 text-base font-bold text-[#1A1C18]">
                 <span>Total Penjualan</span>
                 <span className="tabular-nums">
                   {formatRupiah(viewingIncome.total_amount)}
@@ -887,7 +888,7 @@ export function MyDataSection({
           {error && (
             <p
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+              className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
             >
               {error}
             </p>
@@ -895,7 +896,7 @@ export function MyDataSection({
           <div>
             <label
               htmlFor="edit-income-date"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Tanggal Penjualan
             </label>
@@ -906,13 +907,13 @@ export function MyDataSection({
               required
               value={incomeDate}
               onChange={(e) => setIncomeDate(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm sm:max-w-xs"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm sm:max-w-xs"
             />
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-[#1C1917]">Rincian Barang Terjual</p>
+              <p className="text-sm font-medium text-[#1A1C18]">Rincian Barang Terjual</p>
               <Button variant="secondary" size="sm" onClick={addEditItemRow}>
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Tambah Item
@@ -925,12 +926,12 @@ export function MyDataSection({
                 return (
                   <div
                     key={it.key}
-                    className="grid grid-cols-1 gap-2 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] p-3 sm:grid-cols-12 sm:items-end"
+                    className="grid grid-cols-1 gap-2 rounded-[4px] border border-[#DED7C7] bg-[#F9F5EC] p-3 sm:grid-cols-12 sm:items-end"
                   >
                     <div className="space-y-1.5 sm:col-span-5">
                       <label
                         htmlFor={`edit-item-name-${it.key}`}
-                        className="block text-xs font-medium text-[#57534E]"
+                        className="block text-xs font-medium text-[#5F6459]"
                       >
                         Nama Barang
                       </label>
@@ -944,7 +945,7 @@ export function MyDataSection({
                           updateEditItem(it.key, { raw_item_name: e.target.value })
                         }
                         placeholder="Nama produk terjual"
-                        className="min-h-11 w-full rounded-md border border-[#D6D3CC] bg-white px-2.5 text-sm"
+                        className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-2.5 text-sm"
                       />
                       {shopProducts.length > 0 && (
                         <select
@@ -953,7 +954,7 @@ export function MyDataSection({
                           aria-label="Hubungkan produk jual toko"
                           value={it.product_id ?? ''}
                           onChange={(e) => handleSelectEditProduct(it.key, e.target.value)}
-                          className="min-h-10 w-full rounded-md border border-[#D6D3CC] bg-white px-2 text-xs text-[#44403C]"
+                          className="min-h-10 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-2 text-xs text-[#3F433A]"
                         >
                           <option value="">-- Tidak terhubung ke stok produk --</option>
                           {shopProducts.map((p) => (
@@ -967,7 +968,7 @@ export function MyDataSection({
                     <div className="sm:col-span-2">
                       <label
                         htmlFor={`edit-item-qty-${it.key}`}
-                        className="mb-1 block text-xs font-medium text-[#57534E]"
+                        className="mb-1 block text-xs font-medium text-[#5F6459]"
                       >
                         Jumlah
                       </label>
@@ -982,13 +983,13 @@ export function MyDataSection({
                         onChange={(e) =>
                           updateEditItem(it.key, { qty: Number(e.target.value) })
                         }
-                        className="min-h-11 w-full rounded-md border border-[#D6D3CC] bg-white px-2.5 text-sm tabular-nums"
+                        className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-2.5 text-sm tabular-nums"
                       />
                     </div>
                     <div className="sm:col-span-3">
                       <label
                         htmlFor={`edit-item-price-${it.key}`}
-                        className="mb-1 block text-xs font-medium text-[#57534E]"
+                        className="mb-1 block text-xs font-medium text-[#5F6459]"
                       >
                         Harga Satuan (Rp)
                       </label>
@@ -1002,11 +1003,11 @@ export function MyDataSection({
                         onChange={(e) =>
                           updateEditItem(it.key, { unit_price: Number(e.target.value) })
                         }
-                        className="min-h-11 w-full rounded-md border border-[#D6D3CC] bg-white px-2.5 text-sm tabular-nums"
+                        className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-2.5 text-sm tabular-nums"
                       />
                     </div>
                     <div className="flex items-center justify-between gap-2 sm:col-span-2 sm:flex-col sm:items-end">
-                      <span className="text-xs font-semibold text-[#1C1917] tabular-nums">
+                      <span className="text-xs font-semibold text-[#1A1C18] tabular-nums">
                         {formatRupiah(rowSub)}
                       </span>
                       <Button
@@ -1030,7 +1031,7 @@ export function MyDataSection({
             <div>
               <label
                 htmlFor="edit-income-discount"
-                className="mb-1 block text-xs font-semibold text-[#57534E]"
+                className="mb-1 block text-xs font-semibold text-[#5F6459]"
               >
                 Diskon (Rp)
               </label>
@@ -1043,13 +1044,13 @@ export function MyDataSection({
                 onChange={(e) =>
                   setIncomeDiscount(Math.max(0, Number(e.target.value) || 0))
                 }
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
               />
             </div>
             <div>
               <label
                 htmlFor="edit-income-extra-fee"
-                className="mb-1 block text-xs font-semibold text-[#57534E]"
+                className="mb-1 block text-xs font-semibold text-[#5F6459]"
               >
                 Biaya Tambahan (Rp)
               </label>
@@ -1062,31 +1063,31 @@ export function MyDataSection({
                 onChange={(e) =>
                   setIncomeExtraFee(Math.max(0, Number(e.target.value) || 0))
                 }
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
               />
             </div>
           </div>
 
-          <div className="space-y-1.5 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-4 py-3 text-sm">
-            <div className="flex items-center justify-between text-[#57534E]">
+          <div className="space-y-1.5 rounded-[4px] border border-[#DED7C7] bg-[#F9F5EC] px-4 py-3 text-sm">
+            <div className="flex items-center justify-between text-[#5F6459]">
               <span>Subtotal Item</span>
-              <span className="font-medium text-[#1C1917] tabular-nums">
+              <span className="font-medium text-[#1A1C18] tabular-nums">
                 {formatRupiah(editSubtotal)}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[#57534E]">
+            <div className="flex items-center justify-between text-[#5F6459]">
               <span>Diskon (-)</span>
               <span className="font-medium text-red-700 tabular-nums">
                 -{formatRupiah(Math.max(0, Number(incomeDiscount) || 0))}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[#57534E]">
+            <div className="flex items-center justify-between text-[#5F6459]">
               <span>Biaya Tambahan (+)</span>
-              <span className="font-medium text-[#0F766E] tabular-nums">
+              <span className="font-medium text-[#1E4D3B] tabular-nums">
                 +{formatRupiah(Math.max(0, Number(incomeExtraFee) || 0))}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-[#E5E2DC] pt-2 text-base font-bold text-[#1C1917]">
+            <div className="flex items-center justify-between border-t border-[#DED7C7] pt-2 text-base font-bold text-[#1A1C18]">
               <span>Total Penjualan (Otomatis)</span>
               <span className={`tabular-nums ${editTotalNegative ? 'text-red-700' : ''}`}>
                 {formatRupiah(editComputedTotal)}
@@ -1097,7 +1098,7 @@ export function MyDataSection({
           {editTotalNegative && (
             <p
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
+              className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
             >
               Total penjualan tidak boleh negatif. Kurangi nilai diskon terlebih dahulu.
             </p>
@@ -1122,14 +1123,14 @@ export function MyDataSection({
       >
         <form onSubmit={handleSavePrice} className="space-y-4">
           {error && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {error}
             </p>
           )}
           <div>
             <label
               htmlFor="edit-price-name"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Bahan / Kebutuhan
             </label>
@@ -1140,14 +1141,14 @@ export function MyDataSection({
               required
               value={priceName}
               onChange={(e) => setPriceName(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="edit-price-val"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Harga Beli (Rp)
               </label>
@@ -1159,13 +1160,13 @@ export function MyDataSection({
                 required
                 value={priceValue}
                 onChange={(e) => setPriceValue(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
               />
             </div>
             <div>
               <label
                 htmlFor="edit-price-unit"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Satuan
               </label>
@@ -1176,7 +1177,7 @@ export function MyDataSection({
                 required
                 value={priceUnit}
                 onChange={(e) => setPriceUnit(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
             </div>
           </div>
@@ -1203,13 +1204,13 @@ export function MyDataSection({
         }
       >
         {error && (
-          <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p className="mb-3 rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
             {error}
           </p>
         )}
-        <p className="text-sm text-[#44403C]">
+        <p className="text-sm text-[#3F433A]">
           Apakah Anda yakin ingin menghapus{' '}
-          <span className="font-semibold text-[#1C1917]">
+          <span className="font-semibold text-[#1A1C18]">
             {deletingTarget?.label}
           </span>
           ?

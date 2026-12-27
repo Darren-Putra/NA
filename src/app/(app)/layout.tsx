@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react';
+﻿import { Suspense, type ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { getCurrentProfile } from '@/lib/auth';
 import { AppShell } from '@/components/layout/AppShell';
@@ -25,8 +25,8 @@ export default function AppGroupLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2]">
-          <p className="text-sm text-[#57534E]">Memuat aplikasi...</p>
+        <div className="flex min-h-screen items-center justify-center bg-canvas">
+          <p className="eyebrow text-muted">Memuat aplikasi...</p>
         </div>
       }
     >

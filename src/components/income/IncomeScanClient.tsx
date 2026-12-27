@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {
   useEffect,
@@ -665,11 +665,12 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
   return (
     <div className="space-y-6">
       <Toast toast={toast} onDismiss={() => setToast(null)} />
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#1C1917]">
+      <div className="border-b border-border pb-5">
+        <p className="eyebrow text-muted">Buku penjualan · Harian</p>
+        <h1 className="mt-2 text-[32px] leading-[1.08] font-semibold text-ink sm:text-[38px]">
           Buku Penjualan Harian
         </h1>
-        <p className="mt-1 text-sm text-[#57534E]">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Pindai foto buku catatan penjualan harian atau catat secara manual. Setiap produk toko yang terjual otomatis mengurangi stok.
         </p>
       </div>
@@ -677,7 +678,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="flex items-start gap-2.5 rounded-[6px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -687,7 +688,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
       {successInfo && (
         <div
           role="status"
-          className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm text-emerald-950"
+          className="space-y-3 rounded-[6px] border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm text-emerald-950"
         >
           <div className="flex items-start gap-2.5">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -721,13 +722,13 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
             </Button>
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center rounded-lg border border-emerald-300 bg-white px-3.5 text-xs font-medium text-[#1C1917] hover:bg-emerald-100/50"
+              className="inline-flex min-h-11 items-center rounded-[4px] border border-emerald-300 bg-surface px-3.5 text-xs font-medium text-[#1A1C18] hover:bg-emerald-100/50"
             >
               Lihat di Dasbor
             </Link>
             <Link
               href="/master"
-              className="inline-flex min-h-11 items-center rounded-lg border border-emerald-300 bg-white px-3.5 text-xs font-medium text-[#1C1917] hover:bg-emerald-100/50"
+              className="inline-flex min-h-11 items-center rounded-[4px] border border-emerald-300 bg-surface px-3.5 text-xs font-medium text-[#1A1C18] hover:bg-emerald-100/50"
             >
               Cek Stok Produk Jual
             </Link>
@@ -735,17 +736,17 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
         </div>
       )}
 
-      <Card title="1. Pilih Cara Pencatatan Penjualan">
-        <div className="mb-4 flex flex-wrap gap-2" role="tablist">
+      <Card eyebrow="Langkah 1" title="Pilih Cara Pencatatan Penjualan">
+        <div className="mb-5 flex flex-wrap gap-6 border-b border-border" role="tablist">
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'photo'}
             onClick={() => setMode('photo')}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors ${
+            className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-0.5 text-sm transition-colors ${
               mode === 'photo'
-                ? 'border-[#0F766E] bg-[#CCFBF1] text-[#115E59]'
-                : 'border-[#D6D3CC] bg-white text-[#44403C] hover:bg-[#F5F3EE]'
+                ? 'border-accent font-semibold text-ink'
+                : 'border-transparent font-medium text-muted hover:text-ink'
             }`}
           >
             <Camera className="h-4 w-4" aria-hidden="true" />
@@ -756,10 +757,10 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
             role="tab"
             aria-selected={mode === 'manual'}
             onClick={handleStartManual}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors ${
+            className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-0.5 text-sm transition-colors ${
               mode === 'manual'
-                ? 'border-[#0F766E] bg-[#CCFBF1] text-[#115E59]'
-                : 'border-[#D6D3CC] bg-white text-[#44403C] hover:bg-[#F5F3EE]'
+                ? 'border-accent font-semibold text-ink'
+                : 'border-transparent font-medium text-muted hover:text-ink'
             }`}
           >
             <PenLine className="h-4 w-4" aria-hidden="true" />
@@ -772,7 +773,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
             <div className="flex-1">
               <label
                 htmlFor="income-file"
-                className="mb-1.5 block text-sm font-medium text-[#1C1917]"
+                className="mb-1.5 block text-sm font-medium text-[#1A1C18]"
               >
                 Foto Buku Tulis atau Nota Penjualan Harian (JPEG, PNG, WEBP, maks. 8 MB)
               </label>
@@ -781,7 +782,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
-                className="block w-full rounded-lg border border-[#D6D3CC] bg-white p-2.5 text-sm text-[#44403C] file:mr-4 file:min-h-9 file:rounded-md file:border-0 file:bg-[#F2F0EA] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[#1C1917] hover:file:bg-[#E5E2DC]"
+                className="block w-full rounded-[4px] border border-[#CFC6B3] bg-surface p-2.5 text-sm text-[#3F433A] file:mr-4 file:min-h-9 file:rounded-[4px] file:border-0 file:bg-[#EFE9DB] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[#1A1C18] hover:file:bg-[#DED7C7]"
               />
             </div>
             <Button onClick={handleExtract} loading={extracting}>
@@ -794,7 +795,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
       {storageWarning && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          className="flex items-start gap-2.5 rounded-[6px] border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <span>{storageWarning}</span>
@@ -815,11 +816,11 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
       {formActive && !extracting && (
         <div
           ref={reviewSectionRef}
-          className={`scroll-mt-6 grid grid-cols-1 gap-6 rounded-xl transition-shadow duration-700 ${
+          className={`scroll-mt-6 grid grid-cols-1 gap-6 rounded-[6px] transition-shadow duration-700 ${
             imageUrl ? 'lg:grid-cols-12' : ''
           } ${
             justExtracted
-              ? 'ring-2 ring-[#0F766E]/45 ring-offset-2 ring-offset-[#F7F6F2]'
+              ? 'ring-2 ring-[#1E4D3B]/45 ring-offset-2 ring-offset-[#F4EFE4]'
               : ''
           }`}
         >
@@ -860,7 +861,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                   </div>
                 }
               >
-                <div className="h-[440px] overflow-auto rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] p-2">
+                <div className="h-[440px] overflow-auto rounded-[4px] border border-[#DED7C7] bg-[#F9F5EC] p-2">
                   <div
                     style={{
                       transform: `scale(${zoom})`,
@@ -878,7 +879,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                     />
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-[#57534E]">
+                <p className="mt-2 text-xs text-[#5F6459]">
                   Perbesaran: {Math.round(zoom * 100)}%. Geser area foto untuk memeriksa tulisan.
                 </p>
               </Card>
@@ -894,7 +895,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                 <div>
                   <label
                     htmlFor="income-date"
-                    className="mb-1 block text-xs font-semibold text-[#57534E]"
+                    className="mb-1 block text-xs font-semibold text-[#5F6459]"
                   >
                     Tanggal Penjualan
                   </label>
@@ -904,14 +905,14 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                    className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
                   />
                 </div>
                 <div>
-                  <p className="mb-1 text-xs font-semibold text-[#57534E]">
+                  <p className="mb-1 text-xs font-semibold text-[#5F6459]">
                     Total Penjualan (Otomatis)
                   </p>
-                  <div className="flex min-h-11 items-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-3 text-sm font-bold text-[#1C1917] tabular-nums">
+                  <div className="flex min-h-11 items-center rounded-[4px] border border-[#DED7C7] bg-[#F9F5EC] px-3 text-sm font-bold text-[#1A1C18] tabular-nums">
                     {formatRupiah(computedTotal)}
                   </div>
                 </div>
@@ -920,14 +921,14 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
               {unmatchedItems.length > 0 && (
                 <div
                   role="alert"
-                  className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+                  className="mb-4 flex items-start gap-2.5 rounded-[6px] border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
                 >
                   <AlertTriangle
                     className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
                     aria-hidden="true"
                   />
                   <div className="space-y-1">
-                    <p className="font-semibold text-[#1C1917]">
+                    <p className="font-semibold text-[#1A1C18]">
                       {unmatchedItems.length} barang belum terdaftar di katalog produk toko
                     </p>
                     <p className="text-xs text-amber-900">
@@ -952,7 +953,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
               >
                 <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                    <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                       <th className="py-2 pr-2">Barang & Produk Jual Toko</th>
                       <th className="py-2 pr-2">Jumlah</th>
                       <th className="py-2 pr-2">Harga Jual</th>
@@ -960,7 +961,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                       <th className="py-2 text-right">Hapus</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F2F0EA]">
+                  <tbody className="divide-y divide-[#EFE9DB]">
                     {items.map((item) => {
                       const linkedProd = item.product_id
                         ? productById.get(item.product_id)
@@ -985,7 +986,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                               onChange={(e) =>
                                 updateItem(item.id, { raw_item_name: e.target.value })
                               }
-                              className="min-h-11 w-full rounded-md border border-[#D6D3CC] bg-white px-2.5 text-sm"
+                              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-2.5 text-sm"
                             />
                             <select
                               aria-label="Hubungkan ke produk jual toko"
@@ -993,10 +994,10 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                               onChange={(e) =>
                                 handleSelectProduct(item.id, e.target.value)
                               }
-                              className={`min-h-11 w-full rounded-md border bg-white px-2.5 text-xs text-[#1C1917] ${
+                              className={`min-h-11 w-full rounded-[4px] border bg-surface px-2.5 text-xs text-[#1A1C18] ${
                                 !linkedProd
                                   ? 'border-amber-400 ring-1 ring-amber-200'
-                                  : 'border-[#D6D3CC]'
+                                  : 'border-[#CFC6B3]'
                               }`}
                             >
                               <option value="">
@@ -1035,7 +1036,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                                   <button
                                     type="button"
                                     onClick={() => openCreateModal(item)}
-                                    className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-[#0F766E] bg-[#0F766E] px-3 text-xs font-medium text-white hover:bg-[#115E59]"
+                                    className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#1E4D3B] bg-[#1E4D3B] px-3 text-xs font-medium text-white hover:bg-[#173B2D]"
                                   >
                                     <PackagePlus className="h-3.5 w-3.5" aria-hidden="true" />
                                     Jadikan Produk Jual Baru
@@ -1044,7 +1045,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                                     <button
                                       type="button"
                                       onClick={() => openAliasModal(item)}
-                                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-sky-700 bg-white px-2.5 text-xs font-medium text-sky-800 hover:bg-sky-50"
+                                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[4px] border border-sky-700 bg-surface px-2.5 text-xs font-medium text-sky-800 hover:bg-sky-50"
                                     >
                                       <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
                                       Simpan sebagai Alias
@@ -1064,7 +1065,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                               onChange={(e) =>
                                 updateItem(item.id, { qty: Number(e.target.value) })
                               }
-                              className="min-h-11 w-20 rounded-md border border-[#D6D3CC] px-2.5 text-sm tabular-nums"
+                              className="min-h-11 w-20 rounded-[4px] border border-[#CFC6B3] px-2.5 text-sm tabular-nums"
                             />
                           </td>
                           <td className="py-3 pr-2">
@@ -1078,11 +1079,11 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                                   unit_price: Number(e.target.value),
                                 })
                               }
-                              className="min-h-11 w-28 rounded-md border border-[#D6D3CC] px-2.5 text-sm tabular-nums"
+                              className="min-h-11 w-28 rounded-[4px] border border-[#CFC6B3] px-2.5 text-sm tabular-nums"
                             />
                           </td>
                           <td className="py-3 pr-2">
-                            <div className="flex min-h-11 w-28 items-center rounded-md border border-[#EFECE6] bg-[#FAF9F6] px-2.5 text-sm font-medium text-[#1C1917] tabular-nums">
+                            <div className="flex min-h-11 w-28 items-center rounded-[4px] border border-[#EAE3D4] bg-[#F9F5EC] px-2.5 text-sm font-medium text-[#1A1C18] tabular-nums">
                               {formatRupiah(Math.round((Number(item.qty) || 0) * (Number(item.unit_price) || 0)))}
                             </div>
                           </td>
@@ -1104,12 +1105,12 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                 </table>
               </div>
 
-              <div className="mt-4 space-y-4 border-t border-[#EFECE6] pt-4">
+              <div className="mt-4 space-y-4 border-t border-[#EAE3D4] pt-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="income-discount"
-                      className="mb-1 block text-xs font-semibold text-[#57534E]"
+                      className="mb-1 block text-xs font-semibold text-[#5F6459]"
                     >
                       Diskon (Rp)
                     </label>
@@ -1122,13 +1123,13 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                       onChange={(e) =>
                         setDiscountAmount(Math.max(0, Number(e.target.value) || 0))
                       }
-                      className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                      className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="income-extra-fee"
-                      className="mb-1 block text-xs font-semibold text-[#57534E]"
+                      className="mb-1 block text-xs font-semibold text-[#5F6459]"
                     >
                       Biaya Tambahan (Rp)
                     </label>
@@ -1141,31 +1142,31 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                       onChange={(e) =>
                         setExtraFeeAmount(Math.max(0, Number(e.target.value) || 0))
                       }
-                      className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                      className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-1.5 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-4 py-3 text-sm">
-                  <div className="flex items-center justify-between text-[#57534E]">
+                <div className="space-y-1.5 rounded-[4px] border border-[#DED7C7] bg-[#F9F5EC] px-4 py-3 text-sm">
+                  <div className="flex items-center justify-between text-[#5F6459]">
                     <span>Subtotal Item</span>
-                    <span className="font-medium text-[#1C1917] tabular-nums">
+                    <span className="font-medium text-[#1A1C18] tabular-nums">
                       {formatRupiah(subtotalSum)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[#57534E]">
+                  <div className="flex items-center justify-between text-[#5F6459]">
                     <span>Diskon (-)</span>
                     <span className="font-medium text-red-700 tabular-nums">
                       -{formatRupiah(Math.max(0, Number(discountAmount) || 0))}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[#57534E]">
+                  <div className="flex items-center justify-between text-[#5F6459]">
                     <span>Biaya Tambahan (+)</span>
-                    <span className="font-medium text-[#0F766E] tabular-nums">
+                    <span className="font-medium text-[#1E4D3B] tabular-nums">
                       +{formatRupiah(Math.max(0, Number(extraFeeAmount) || 0))}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#E5E2DC] pt-2 text-base font-bold text-[#1C1917]">
+                  <div className="flex items-center justify-between border-t border-[#DED7C7] pt-2 text-base font-bold text-[#1A1C18]">
                     <span>Total Penjualan</span>
                     <span className={`tabular-nums ${isTotalNegative ? 'text-red-700' : ''}`}>
                       {formatRupiah(computedTotal)}
@@ -1176,7 +1177,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                 {isTotalNegative && (
                   <p
                     role="alert"
-                    className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+                    className="rounded-[4px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
                   >
                     Total penjualan tidak boleh negatif. Kurangi nilai diskon agar total minimal Rp 0.
                   </p>
@@ -1185,7 +1186,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                 {unmatchedItems.length > 0 && (
                   <p
                     role="status"
-                    className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-950"
+                    className="rounded-[4px] border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-950"
                   >
                     Perhatian: <strong>{unmatchedItems.length} barang</strong> belum terhubung ke katalog toko. Jika langsung disimpan, stok barang tersebut tidak akan terpotong.
                   </p>
@@ -1219,14 +1220,14 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
       >
         <form onSubmit={handleQuickCreate} className="space-y-4">
           {resolveError && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {resolveError}
             </p>
           )}
           <div>
             <label
               htmlFor="quick-prod-name"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Produk Jual
             </label>
@@ -1236,14 +1237,14 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
               required
               value={newProdName}
               onChange={(e) => setNewProdName(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="quick-prod-stock"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Stok Awal Sebelum Terjual
               </label>
@@ -1254,13 +1255,13 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                 required
                 value={newProdStock}
                 onChange={(e) => setNewProdStock(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
               />
             </div>
             <div>
               <label
                 htmlFor="quick-prod-unit"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Satuan Jual
               </label>
@@ -1271,13 +1272,13 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                 value={newProdUnit}
                 onChange={(e) => setNewProdUnit(e.target.value)}
                 placeholder="pcs, porsi, bungkus"
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
             </div>
             <div>
               <label
                 htmlFor="quick-prod-price"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Harga Jual (Rp)
               </label>
@@ -1287,7 +1288,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
                 min={0}
                 value={newProdPrice}
                 onChange={(e) => setNewProdPrice(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
               />
             </div>
           </div>
@@ -1311,14 +1312,14 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
       >
         <form onSubmit={handleQuickAlias} className="space-y-4">
           {resolveError && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {resolveError}
             </p>
           )}
           <div>
             <label
               htmlFor="alias-search"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Cari Produk Jual Toko
             </label>
@@ -1328,13 +1329,13 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
               value={aliasSearch}
               onChange={(e) => setAliasSearch(e.target.value)}
               placeholder="Ketik nama produk jual..."
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div>
             <label
               htmlFor="alias-select"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Pilih Produk Tujuan
             </label>
@@ -1342,7 +1343,7 @@ export function IncomeScanClient({ initialProducts }: IncomeScanClientProps) {
               id="alias-select"
               value={selectedAliasProductId}
               onChange={(e) => setSelectedAliasProductId(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-sm"
             >
               <option value="">Pilih produk jual...</option>
               {filteredProductsForAlias.map((p) => (

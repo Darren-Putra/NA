@@ -37,22 +37,21 @@ export function AiProgressPanel({
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="rounded-xl border border-[#0F766E]/30 bg-white p-5 shadow-xs"
+      className="rounded-[6px] border border-accent/35 bg-surface p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0F766E]/10 text-[#0F766E]">
-            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-accent-ring bg-accent-soft text-accent">
+            <Loader2 className="h-4.5 w-4.5 animate-spin" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-[#1C1917]">{title}</h2>
-            <p className="mt-0.5 text-sm text-[#57534E]">
-              {steps[activeStepIndex]}
-            </p>
+            <p className="eyebrow mb-1 text-muted">Sedang memproses</p>
+            <h2 className="font-display text-[17px] font-semibold text-ink">{title}</h2>
+            <p className="mt-0.5 text-sm text-muted">{steps[activeStepIndex]}</p>
           </div>
         </div>
-        <span className="inline-flex items-center rounded-md border border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-1 font-mono text-xs font-medium text-[#44403C] tabular-nums">
-          Berjalan {elapsedSeconds} detik
+        <span className="inline-flex items-center rounded-[3px] border border-border bg-canvas px-2.5 py-1 font-mono text-[11px] font-medium text-ink-soft tabular-nums">
+          {elapsedSeconds} dtk
         </span>
       </div>
 
@@ -63,21 +62,21 @@ export function AiProgressPanel({
           return (
             <li
               key={label}
-              className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${
+              className={`flex items-center gap-2 rounded-[4px] border px-3 py-2 text-xs transition-colors ${
                 isCurrent
-                  ? 'border-[#0F766E]/40 bg-[#0F766E]/5 font-medium text-[#1C1917]'
+                  ? 'border-accent/45 bg-accent-soft/60 font-medium text-ink'
                   : isDone
-                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900'
-                  : 'border-[#E5E2DC] bg-[#FAF9F6] text-[#78716C]'
+                  ? 'border-[#A9C4B2] bg-[#DCE7DE]/60 text-[#1E4D3B]'
+                  : 'border-border bg-canvas/60 text-muted'
               }`}
             >
               <span
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold ${
                   isCurrent
-                    ? 'bg-[#0F766E] text-white'
+                    ? 'bg-accent text-[#F7F3E8]'
                     : isDone
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-[#E5E2DC] text-[#57534E]'
+                    ? 'bg-accent text-[#F7F3E8]'
+                    : 'bg-border text-muted'
                 }`}
                 aria-hidden="true"
               >
@@ -89,18 +88,16 @@ export function AiProgressPanel({
         })}
       </ol>
 
-      <div className="mt-5 space-y-2.5 border-t border-[#E5E2DC] pt-4" aria-hidden="true">
-        <p className="text-xs font-medium text-[#78716C]">
-          Menyiapkan pratinjau hasil ekstraksi...
-        </p>
+      <div className="mt-5 space-y-2 border-t border-border pt-4" aria-hidden="true">
+        <p className="eyebrow text-muted">Menyiapkan pratinjau hasil</p>
         {Array.from({ length: skeletonRows }).map((_, idx) => (
           <div
             key={idx}
-            className="grid grid-cols-12 items-center gap-3 rounded-lg border border-[#E5E2DC]/70 bg-[#FAF9F6] px-3 py-2.5"
+            className="grid grid-cols-12 items-center gap-3 rounded-[4px] border border-border/70 bg-canvas/70 px-3 py-2.5"
           >
-            <div className="col-span-6 h-3.5 rounded bg-[#E5E2DC]" />
-            <div className="col-span-3 h-3.5 rounded bg-[#E5E2DC]/80" />
-            <div className="col-span-3 h-3.5 rounded bg-[#E5E2DC]/60" />
+            <div className="col-span-6 h-3 rounded-[2px] bg-border" />
+            <div className="col-span-3 h-3 rounded-[2px] bg-border/80" />
+            <div className="col-span-3 h-3 rounded-[2px] bg-border/60" />
           </div>
         ))}
       </div>

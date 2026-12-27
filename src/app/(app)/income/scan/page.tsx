@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+﻿import { Suspense } from 'react';
 import { getCurrentProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { IncomeScanClient, type ShopProductOption } from '@/components/income/IncomeScanClient';
@@ -31,8 +31,8 @@ export default function IncomeScanPage() {
     <Suspense
       fallback={
         <div className="space-y-4" role="status" aria-live="polite">
-          <p className="text-sm text-[#57534E]">Memuat halaman buku penjualan harian...</p>
-          <div className="h-56 animate-pulse rounded-xl bg-white" />
+          <p className="eyebrow text-muted">Memuat halaman buku penjualan harian...</p>
+          <div className="h-56 animate-pulse rounded-[6px] border border-border bg-surface" />
         </div>
       }
     >

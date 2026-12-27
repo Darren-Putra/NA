@@ -8,10 +8,10 @@ interface StatCardProps {
   tone?: 'default' | 'accent' | 'warning';
 }
 
-const TONE_BORDER: Record<NonNullable<StatCardProps['tone']>, string> = {
-  default: 'border-[#E5E2DC]',
-  accent: 'border-[#99F6E4]',
-  warning: 'border-amber-200',
+const TONE_CLASSES: Record<NonNullable<StatCardProps['tone']>, string> = {
+  default: 'border-border',
+  accent: 'border-accent/40',
+  warning: 'border-gold/50',
 };
 
 export function StatCard({
@@ -23,20 +23,26 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <div
-      className={`rounded-xl border bg-white p-5 shadow-2xs ${TONE_BORDER[tone]}`}
+      className={`relative overflow-hidden rounded-[6px] border bg-surface p-5 ${TONE_CLASSES[tone]}`}
     >
+      {tone === 'accent' && (
+        <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" />
+      )}
+      {tone === 'warning' && (
+        <span className="absolute inset-y-0 left-0 w-[3px] bg-gold" aria-hidden="true" />
+      )}
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-[#57534E]">{label}</p>
+        <p className="eyebrow text-muted">{label}</p>
         {icon && (
-          <span className="text-[#57534E]" aria-hidden="true">
+          <span className="text-muted" aria-hidden="true">
             {icon}
           </span>
         )}
       </div>
-      <p className="mt-2 text-2xl font-bold tracking-tight text-[#1C1917] tabular-nums">
+      <p className="font-display mt-3 text-[30px] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums">
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-[#57534E]">{hint}</p>}
+      {hint && <p className="mt-2 text-xs leading-relaxed text-muted">{hint}</p>}
     </div>
   );
 }

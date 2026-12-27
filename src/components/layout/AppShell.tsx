@@ -14,9 +14,9 @@ import {
   Menu,
   X,
   BookOpenCheck,
+  Sparkles,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { Badge } from '@/components/ui/Badge';
 import type { Profile } from '@/lib/types';
 
 interface AppShellProps {
@@ -29,11 +29,12 @@ interface NavItem {
   href: string;
   label: string;
   icon: typeof LayoutDashboard;
+  highlight?: boolean;
 }
 
 const SHOP_NAV: NavItem[] = [
   { href: '/', label: 'Dasbor Toko', icon: LayoutDashboard },
-  { href: '/agent', label: 'Asisten Restock', icon: Activity },
+  { href: '/agent', label: 'Asisten Restock', icon: Sparkles, highlight: true },
   { href: '/master', label: 'Stok & Produk Jual', icon: Package },
   { href: '/income/scan', label: 'Buku Penjualan', icon: ReceiptText },
   { href: '/pricelist/upload', label: 'Bahan & Supplier', icon: Truck },
@@ -80,26 +81,46 @@ export function AppShell({ profile, userEmail, children }: AppShellProps) {
 
   const displayName = profile.full_name?.trim() || userEmail || 'Pemilik Toko';
   const shopTitle = profile.shop_name?.trim() || `Toko ${displayName}`;
+  const todayLabel = new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between">
+    <div className="flex h-full flex-col justify-between bg-[#12231D] text-[#D9DED3]">
       <div>
-        <div className="flex items-center gap-3 border-b border-[#EFECE6] px-5 py-4">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0F766E] text-white">
-            <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-[#1C1917]">{shopTitle}</p>
-            <p className="truncate text-xs text-[#57534E]">KasNiaga Ops</p>
-          </div>
+        <div className="border-b border-white/10 px-5 py-5">
+          <Link
+            href="/"
+            onClick={() => setDrawerOpen(false)}
+            className="flex items-center gap-3"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] bg-[#F4EFE4] text-[#12231D]">
+              <BookOpenCheck className="h-4.5 w-4.5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="font-display block truncate text-[18px] leading-tight font-semibold text-[#F4EFE4]">
+                KasNiaga
+              </span>
+              <span className="eyebrow block text-[#8FA093]">Ops · Buku Toko</span>
+            </span>
+          </Link>
         </div>
 
-        <nav aria-label="Navigasi utama" className="space-y-6 px-3 py-4">
+        <div className="border-b border-white/10 px-5 py-4">
+          <p className="eyebrow text-[#8FA093]">Toko aktif</p>
+          <p className="mt-1 truncate text-sm font-semibold text-[#F4EFE4]">
+            {shopTitle}
+          </p>
+          <p className="mt-0.5 truncate text-xs text-[#8FA093]">{todayLabel}</p>
+        </div>
+
+        <nav aria-label="Navigasi utama" className="space-y-6 px-3 py-5">
           <div>
-            <p className="mb-2 px-2.5 text-xs font-semibold text-[#57534E]">
-              Operasional Toko
-            </p>
-            <ul className="space-y-1">
+            <p className="eyebrow mb-2 px-3 text-[#8FA093]">Operasional</p>
+            <ul className="space-y-0.5">
               {SHOP_NAV.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
@@ -109,14 +130,22 @@ export function AppShell({ profile, userEmail, children }: AppShellProps) {
                       href={item.href}
                       onClick={() => setDrawerOpen(false)}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors ${
+                      className={`group relative flex min-h-11 items-center gap-3 rounded-[4px] px-3 text-sm transition-colors ${
                         active
-                          ? 'bg-[#CCFBF1] font-semibold text-[#115E59] ring-1 ring-[#99F6E4]'
-                          : 'font-medium text-[#44403C] hover:bg-[#F2F0EA] hover:text-[#1C1917]'
+                          ? 'bg-[#F4EFE4] font-semibold text-[#12231D]'
+                          : 'font-medium text-[#C9D2C6] hover:bg-surface/[0.06] hover:text-[#F4EFE4]'
                       }`}
                     >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{item.label}</span>
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          active ? 'text-[#1E4D3B]' : 'text-[#8FA093] group-hover:text-[#F4EFE4]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {item.highlight && !active && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#D9A441]" aria-hidden="true" />
+                      )}
                     </Link>
                   </li>
                 );
@@ -126,10 +155,8 @@ export function AppShell({ profile, userEmail, children }: AppShellProps) {
 
           {profile.role === 'admin' && (
             <div>
-              <p className="mb-2 px-2.5 text-xs font-semibold text-[#57534E]">
-                Administrasi Sistem
-              </p>
-              <ul className="space-y-1">
+              <p className="eyebrow mb-2 px-3 text-[#8FA093]">Administrasi</p>
+              <ul className="space-y-0.5">
                 {ADMIN_NAV.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.href);
@@ -139,14 +166,19 @@ export function AppShell({ profile, userEmail, children }: AppShellProps) {
                         href={item.href}
                         onClick={() => setDrawerOpen(false)}
                         aria-current={active ? 'page' : undefined}
-                        className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors ${
+                        className={`group flex min-h-11 items-center gap-3 rounded-[4px] px-3 text-sm transition-colors ${
                           active
-                            ? 'bg-[#CCFBF1] font-semibold text-[#115E59] ring-1 ring-[#99F6E4]'
-                            : 'font-medium text-[#44403C] hover:bg-[#F2F0EA] hover:text-[#1C1917]'
+                            ? 'bg-[#F4EFE4] font-semibold text-[#12231D]'
+                            : 'font-medium text-[#C9D2C6] hover:bg-surface/[0.06] hover:text-[#F4EFE4]'
                         }`}
                       >
-                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{item.label}</span>
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            active ? 'text-[#1E4D3B]' : 'text-[#8FA093] group-hover:text-[#F4EFE4]'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{item.label}</span>
                       </Link>
                     </li>
                   );
@@ -157,46 +189,51 @@ export function AppShell({ profile, userEmail, children }: AppShellProps) {
         </nav>
       </div>
 
-      <div className="border-t border-[#EFECE6] p-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#1C1917]">
+      <div className="border-t border-white/10 p-4">
+        <div className="mb-3 flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-surface/[0.06] font-mono text-xs font-medium text-[#F4EFE4]">
+            {(profile.full_name?.trim() || userEmail || 'P').slice(0, 1).toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-[#F4EFE4]">
               {displayName}
             </p>
-            <p className="truncate text-xs text-[#57534E]">{userEmail}</p>
+            <p className="truncate text-[11px] text-[#8FA093]">
+              {profile.role === 'admin' ? 'Admin' : 'Pemilik Toko'} · {userEmail}
+            </p>
           </div>
-          <Badge variant={profile.role === 'admin' ? 'blue' : 'gray'}>
-            {profile.role === 'admin' ? 'Admin' : 'Pemilik'}
-          </Badge>
         </div>
         <button
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D6D3CC] bg-white px-3 text-sm font-medium text-[#44403C] hover:bg-[#F5F3EE] hover:text-[#1C1917] active:bg-[#ECE8E0] disabled:opacity-50"
+          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] border border-white/15 bg-transparent px-3 text-[13px] font-medium text-[#C9D2C6] transition-colors hover:bg-surface/[0.06] hover:text-[#F4EFE4] disabled:opacity-50"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
-          <span>{loggingOut ? 'Keluar...' : 'Keluar'}</span>
+          <span>{loggingOut ? 'Keluar...' : 'Keluar dari toko'}</span>
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-dvh bg-[#F7F6F2] md:flex">
+    <div className="min-h-dvh bg-canvas md:flex">
       {/* Desktop sidebar */}
-      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:block md:w-64 md:border-r md:border-[#E5E2DC] md:bg-white">
+      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:block md:w-[264px]">
         {sidebarContent}
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E2DC] bg-white px-4 py-2.5 md:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#12231D] px-4 py-2.5 text-[#F4EFE4] md:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F766E] text-white">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] bg-[#F4EFE4] text-[#12231D]">
             <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <span className="truncate text-sm font-bold text-[#1C1917]">
-            {shopTitle}
+          </span>
+          <span className="min-w-0">
+            <span className="font-display block truncate text-[15px] leading-tight font-semibold">
+              KasNiaga
+            </span>
+            <span className="block truncate text-[11px] text-[#8FA093]">{shopTitle}</span>
           </span>
         </div>
         <button
@@ -204,7 +241,7 @@ export function AppShell({ profile, userEmail, children }: AppShellProps) {
           onClick={() => setDrawerOpen(true)}
           aria-label="Buka menu navigasi"
           aria-expanded={drawerOpen}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-[#E5E2DC] px-3 text-sm font-medium text-[#1C1917] hover:bg-[#F5F3EE] active:bg-[#ECE8E0]"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[4px] border border-white/20 px-3 text-sm font-medium text-[#F4EFE4] hover:bg-surface/[0.06]"
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
           <span>Menu</span>
@@ -220,15 +257,15 @@ export function AppShell({ profile, userEmail, children }: AppShellProps) {
           aria-label="Menu navigasi"
         >
           <div
-            className="fixed inset-0 bg-black/40"
+            className="fixed inset-0 bg-black/50"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white pt-2 shadow-xl">
+          <div className="relative z-10 flex w-[280px] max-w-[85vw] flex-col shadow-2xl">
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Tutup menu navigasi"
-              className="absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-lg text-[#57534E] hover:bg-[#F5F3EE]"
+              className="absolute top-4 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-[4px] text-[#C9D2C6] hover:bg-surface/10 hover:text-white"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -238,8 +275,8 @@ export function AppShell({ profile, userEmail, children }: AppShellProps) {
       )}
 
       {/* Main content */}
-      <main className="flex-1 md:pl-64">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+      <main className="flex-1 md:pl-[264px]">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
           {children}
         </div>
       </main>

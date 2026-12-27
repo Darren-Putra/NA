@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -439,7 +439,7 @@ export function AdminMasterClient({
       {migrationPending && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          className="flex items-start gap-2.5 rounded-[6px] border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <span>
@@ -448,11 +448,12 @@ export function AdminMasterClient({
         </div>
       )}
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#1C1917]">
-          Kelola Toko & Data
+      <div className="border-b border-border pb-5">
+        <p className="eyebrow text-muted">Administrasi · Lintas toko</p>
+        <h1 className="mt-2 text-[32px] leading-[1.08] font-semibold text-ink sm:text-[38px]">
+          Kelola Toko &amp; Data
         </h1>
-        <p className="mt-1 text-sm text-[#57534E]">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Lihat daftar akun pemilik toko beserta pemilik setiap catatan, lalu ubah data apabila diperlukan koreksi.
         </p>
       </div>
@@ -460,7 +461,7 @@ export function AdminMasterClient({
       {pageError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="flex items-start gap-2.5 rounded-[6px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{pageError}</span>
@@ -470,7 +471,7 @@ export function AdminMasterClient({
       {notice && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+          className="flex items-start gap-2.5 rounded-[6px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{notice}</span>
@@ -481,66 +482,32 @@ export function AdminMasterClient({
         <div className="mb-5 flex flex-col gap-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div
-              className="flex flex-wrap gap-1 rounded-lg bg-[#F2F0EA] p-1"
+              className="flex flex-wrap gap-5 border-b border-border"
               role="tablist"
               aria-label="Kategori data lintas toko"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'users'}
-                onClick={() => setTab('users')}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors ${
-                  tab === 'users'
-                    ? 'bg-white text-[#1C1917] shadow-2xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
-                }`}
-              >
-                <Users className="h-4 w-4" aria-hidden="true" />
-                Pemilik Toko ({users.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'products'}
-                onClick={() => setTab('products')}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors ${
-                  tab === 'products'
-                    ? 'bg-white text-[#1C1917] shadow-2xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
-                }`}
-              >
-                <Package className="h-4 w-4" aria-hidden="true" />
-                Stok & Produk ({products.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'sales'}
-                onClick={() => setTab('sales')}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors ${
-                  tab === 'sales'
-                    ? 'bg-white text-[#1C1917] shadow-2xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
-                }`}
-              >
-                <ReceiptText className="h-4 w-4" aria-hidden="true" />
-                Penjualan ({sales.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'materials'}
-                onClick={() => setTab('materials')}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors ${
-                  tab === 'materials'
-                    ? 'bg-white text-[#1C1917] shadow-2xs'
-                    : 'text-[#57534E] hover:text-[#1C1917]'
-                }`}
-              >
-                <Truck className="h-4 w-4" aria-hidden="true" />
-                Harga Bahan ({materials.length})
-              </button>
+              {[
+                { key: 'users' as const, label: `Pemilik Toko (${users.length})`, Icon: Users },
+                { key: 'products' as const, label: `Stok & Produk (${products.length})`, Icon: Package },
+                { key: 'sales' as const, label: `Penjualan (${sales.length})`, Icon: ReceiptText },
+                { key: 'materials' as const, label: `Harga Bahan (${materials.length})`, Icon: Truck },
+              ].map(({ key, label, Icon }) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === key}
+                  onClick={() => setTab(key)}
+                  className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-0.5 text-sm transition-colors ${
+                    tab === key
+                      ? 'border-accent font-semibold text-ink'
+                      : 'border-transparent font-medium text-muted hover:text-ink'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -549,7 +516,7 @@ export function AdminMasterClient({
                   aria-label="Filter berdasarkan pemilik toko"
                   value={ownerFilter}
                   onChange={(e) => setOwnerFilter(e.target.value)}
-                  className="min-h-11 rounded-lg border border-[#D6D3CC] bg-white px-3 text-sm"
+                  className="min-h-11 rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-sm"
                 >
                   <option value="">Semua Pemilik Toko</option>
                   {users.map((u) => (
@@ -561,7 +528,7 @@ export function AdminMasterClient({
               )}
               <div className="relative w-full sm:w-64">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#78716C]"
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#7C8175]"
                   aria-hidden="true"
                 />
                 <input
@@ -570,7 +537,7 @@ export function AdminMasterClient({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Cari pemilik, email, atau barang..."
-                  className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white pr-3 pl-9 text-sm"
+                  className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface pr-3 pl-9 text-sm"
                 />
               </div>
             </div>
@@ -593,7 +560,7 @@ export function AdminMasterClient({
             >
               <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                  <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                     <th className="py-2.5 pr-4">Nama Toko</th>
                     <th className="py-2.5 pr-4">Pemilik & Email</th>
                     <th className="py-2.5 pr-4">Peran</th>
@@ -602,18 +569,18 @@ export function AdminMasterClient({
                     <th className="py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2F0EA]">
+                <tbody className="divide-y divide-[#EFE9DB]">
                   {filteredUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-[#FAF9F6]">
-                      <td className="py-3 pr-4 font-semibold text-[#1C1917]">
+                    <tr key={u.id} className="hover:bg-[#F9F5EC]">
+                      <td className="py-3 pr-4 font-semibold text-[#1A1C18]">
                         {u.shop_name || `Toko ${u.full_name || 'Pengguna'}`}
                       </td>
                       <td className="py-3 pr-4">
-                        <p className="font-medium text-[#1C1917]">
+                        <p className="font-medium text-[#1A1C18]">
                           {u.full_name || '-'}
                         </p>
                         {u.email && (
-                          <p className="text-xs text-[#57534E]">{u.email}</p>
+                          <p className="text-xs text-[#5F6459]">{u.email}</p>
                         )}
                       </td>
                       <td className="py-3 pr-4">
@@ -626,7 +593,7 @@ export function AdminMasterClient({
                           {u.is_active ? 'Aktif' : 'Nonaktif'}
                         </Badge>
                       </td>
-                      <td className="py-3 pr-4 text-[#57534E]">
+                      <td className="py-3 pr-4 text-[#5F6459]">
                         {formatDate(u.created_at)}
                       </td>
                       <td className="py-3 text-right">
@@ -663,7 +630,7 @@ export function AdminMasterClient({
             >
               <table className="w-full min-w-[740px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                  <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                     <th className="py-2.5 pr-4">Produk Jual</th>
                     <th className="py-2.5 pr-4">Pemilik & Toko</th>
                     <th className="py-2.5 pr-4">Stok</th>
@@ -671,28 +638,28 @@ export function AdminMasterClient({
                     <th className="py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2F0EA]">
+                <tbody className="divide-y divide-[#EFE9DB]">
                   {filteredProducts.map((p) => (
-                    <tr key={p.id} className="hover:bg-[#FAF9F6]">
+                    <tr key={p.id} className="hover:bg-[#F9F5EC]">
                       <td className="py-3 pr-4">
-                        <p className="font-semibold text-[#1C1917]">{p.name}</p>
+                        <p className="font-semibold text-[#1A1C18]">{p.name}</p>
                         {p.aliases.length > 0 && (
-                          <p className="text-xs text-[#57534E]">
+                          <p className="text-xs text-[#5F6459]">
                             Alias: {p.aliases.join(', ')}
                           </p>
                         )}
                       </td>
                       <td className="py-3 pr-4">
-                        <p className="font-medium text-[#1C1917]">{p.shop_label}</p>
-                        <p className="text-xs text-[#57534E]">
+                        <p className="font-medium text-[#1A1C18]">{p.shop_label}</p>
+                        <p className="text-xs text-[#5F6459]">
                           {p.owner_name}
                           {p.owner_email ? ` (${p.owner_email})` : ''}
                         </p>
                       </td>
-                      <td className="py-3 pr-4 font-medium text-[#1C1917] tabular-nums">
+                      <td className="py-3 pr-4 font-medium text-[#1A1C18] tabular-nums">
                         {p.stock} {p.unit}
                       </td>
-                      <td className="py-3 pr-4 text-[#44403C] tabular-nums">
+                      <td className="py-3 pr-4 text-[#3F433A] tabular-nums">
                         {p.default_price !== null
                           ? formatRupiah(p.default_price)
                           : '-'}
@@ -749,27 +716,27 @@ export function AdminMasterClient({
             >
               <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                  <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                     <th className="py-2.5 pr-4">Tanggal</th>
                     <th className="py-2.5 pr-4">Pemilik & Toko</th>
                     <th className="py-2.5 pr-4">Total Penjualan</th>
                     <th className="py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2F0EA]">
+                <tbody className="divide-y divide-[#EFE9DB]">
                   {filteredSales.map((s) => (
-                    <tr key={s.id} className="hover:bg-[#FAF9F6]">
-                      <td className="py-3 pr-4 font-medium text-[#1C1917]">
+                    <tr key={s.id} className="hover:bg-[#F9F5EC]">
+                      <td className="py-3 pr-4 font-medium text-[#1A1C18]">
                         {formatDate(s.date)}
                       </td>
                       <td className="py-3 pr-4">
-                        <p className="font-medium text-[#1C1917]">{s.shop_label}</p>
-                        <p className="text-xs text-[#57534E]">
+                        <p className="font-medium text-[#1A1C18]">{s.shop_label}</p>
+                        <p className="text-xs text-[#5F6459]">
                           {s.owner_name}
                           {s.owner_email ? ` (${s.owner_email})` : ''}
                         </p>
                       </td>
-                      <td className="py-3 pr-4 font-semibold text-[#1C1917] tabular-nums">
+                      <td className="py-3 pr-4 font-semibold text-[#1A1C18] tabular-nums">
                         {formatRupiah(s.total_amount)}
                       </td>
                       <td className="py-3 text-right">
@@ -824,7 +791,7 @@ export function AdminMasterClient({
             >
               <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#EFECE6] text-xs font-semibold text-[#57534E]">
+                  <tr className="border-b border-[#EAE3D4] text-xs font-semibold text-[#5F6459]">
                     <th className="py-2.5 pr-4">Bahan / Kebutuhan</th>
                     <th className="py-2.5 pr-4">Supplier</th>
                     <th className="py-2.5 pr-4">Pemilik & Toko</th>
@@ -832,23 +799,23 @@ export function AdminMasterClient({
                     <th className="py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2F0EA]">
+                <tbody className="divide-y divide-[#EFE9DB]">
                   {filteredMaterials.map((m) => (
-                    <tr key={m.id} className="hover:bg-[#FAF9F6]">
-                      <td className="py-3 pr-4 font-semibold text-[#1C1917]">
+                    <tr key={m.id} className="hover:bg-[#F9F5EC]">
+                      <td className="py-3 pr-4 font-semibold text-[#1A1C18]">
                         {m.raw_product_name}
                       </td>
-                      <td className="py-3 pr-4 text-[#44403C]">{m.supplier_name}</td>
+                      <td className="py-3 pr-4 text-[#3F433A]">{m.supplier_name}</td>
                       <td className="py-3 pr-4">
-                        <p className="font-medium text-[#1C1917]">{m.shop_label}</p>
-                        <p className="text-xs text-[#57534E]">
+                        <p className="font-medium text-[#1A1C18]">{m.shop_label}</p>
+                        <p className="text-xs text-[#5F6459]">
                           {m.owner_name}
                           {m.owner_email ? ` (${m.owner_email})` : ''}
                         </p>
                       </td>
-                      <td className="py-3 pr-4 font-semibold text-[#1C1917] tabular-nums">
+                      <td className="py-3 pr-4 font-semibold text-[#1A1C18] tabular-nums">
                         {formatRupiah(m.price)}{' '}
-                        <span className="font-normal text-[#57534E]">/ {m.unit}</span>
+                        <span className="font-normal text-[#5F6459]">/ {m.unit}</span>
                       </td>
                       <td className="py-3 text-right">
                         <div className="inline-flex items-center gap-1.5">
@@ -895,14 +862,14 @@ export function AdminMasterClient({
       >
         <form onSubmit={handleSaveUser} className="space-y-4">
           {modalError && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {modalError}
             </p>
           )}
           <div>
             <label
               htmlFor="admin-user-shop"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Toko
             </label>
@@ -912,13 +879,13 @@ export function AdminMasterClient({
               value={userShopName}
               onChange={(e) => setUserShopName(e.target.value)}
               placeholder="Ketik nama toko"
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div>
             <label
               htmlFor="admin-user-name"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Pemilik
             </label>
@@ -928,14 +895,14 @@ export function AdminMasterClient({
               required
               value={userFullName}
               onChange={(e) => setUserFullName(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="admin-user-role"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Peran Akun
               </label>
@@ -944,7 +911,7 @@ export function AdminMasterClient({
                 value={userRole}
                 disabled={editingUser?.id === currentAdminId}
                 onChange={(e) => setUserRole(e.target.value as 'user' | 'admin')}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-sm"
               >
                 <option value="user">Pemilik Toko</option>
                 <option value="admin">Administrator</option>
@@ -953,7 +920,7 @@ export function AdminMasterClient({
             <div>
               <label
                 htmlFor="admin-user-status"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Status Akses
               </label>
@@ -962,7 +929,7 @@ export function AdminMasterClient({
                 value={userActive ? 'active' : 'inactive'}
                 disabled={editingUser?.id === currentAdminId}
                 onChange={(e) => setUserActive(e.target.value === 'active')}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] bg-white px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] bg-surface px-3 text-sm"
               >
                 <option value="active">Aktif</option>
                 <option value="inactive">Nonaktif</option>
@@ -988,14 +955,14 @@ export function AdminMasterClient({
       >
         <form onSubmit={handleSaveProduct} className="space-y-4">
           {modalError && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {modalError}
             </p>
           )}
           <div>
             <label
               htmlFor="admin-prod-name"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Produk Jual
             </label>
@@ -1005,14 +972,14 @@ export function AdminMasterClient({
               required
               value={prodName}
               onChange={(e) => setProdName(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="admin-prod-stock"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Stok Saat Ini
               </label>
@@ -1023,13 +990,13 @@ export function AdminMasterClient({
                 required
                 value={prodStock}
                 onChange={(e) => setProdStock(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
               />
             </div>
             <div>
               <label
                 htmlFor="admin-prod-unit"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Satuan
               </label>
@@ -1039,13 +1006,13 @@ export function AdminMasterClient({
                 required
                 value={prodUnit}
                 onChange={(e) => setProdUnit(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
             </div>
             <div>
               <label
                 htmlFor="admin-prod-price"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Harga Jual (Rp)
               </label>
@@ -1055,14 +1022,14 @@ export function AdminMasterClient({
                 min={0}
                 value={prodPrice}
                 onChange={(e) => setProdPrice(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
               />
             </div>
           </div>
           <div>
             <label
               htmlFor="admin-prod-aliases"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Alias di Buku Penjualan (pisahkan koma)
             </label>
@@ -1071,7 +1038,7 @@ export function AdminMasterClient({
               type="text"
               value={prodAliases}
               onChange={(e) => setProdAliases(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -1093,14 +1060,14 @@ export function AdminMasterClient({
       >
         <form onSubmit={handleSaveSale} className="space-y-4">
           {modalError && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {modalError}
             </p>
           )}
           <div>
             <label
               htmlFor="admin-sale-date"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Tanggal Penjualan
             </label>
@@ -1110,13 +1077,13 @@ export function AdminMasterClient({
               required
               value={saleDate}
               onChange={(e) => setSaleDate(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div>
             <label
               htmlFor="admin-sale-total"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Total Penjualan (Rp)
             </label>
@@ -1127,7 +1094,7 @@ export function AdminMasterClient({
               required
               value={saleTotal}
               onChange={(e) => setSaleTotal(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -1149,14 +1116,14 @@ export function AdminMasterClient({
       >
         <form onSubmit={handleSaveMaterial} className="space-y-4">
           {modalError && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               {modalError}
             </p>
           )}
           <div>
             <label
               htmlFor="admin-mat-name"
-              className="mb-1 block text-sm font-medium text-[#1C1917]"
+              className="mb-1 block text-sm font-medium text-[#1A1C18]"
             >
               Nama Bahan / Kebutuhan
             </label>
@@ -1166,14 +1133,14 @@ export function AdminMasterClient({
               required
               value={matName}
               onChange={(e) => setMatName(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+              className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="admin-mat-price"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Harga Beli (Rp)
               </label>
@@ -1184,13 +1151,13 @@ export function AdminMasterClient({
                 required
                 value={matPrice}
                 onChange={(e) => setMatPrice(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm tabular-nums"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm tabular-nums"
               />
             </div>
             <div>
               <label
                 htmlFor="admin-mat-unit"
-                className="mb-1 block text-sm font-medium text-[#1C1917]"
+                className="mb-1 block text-sm font-medium text-[#1A1C18]"
               >
                 Satuan
               </label>
@@ -1200,7 +1167,7 @@ export function AdminMasterClient({
                 required
                 value={matUnit}
                 onChange={(e) => setMatUnit(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-[#D6D3CC] px-3 text-sm"
+                className="min-h-11 w-full rounded-[4px] border border-[#CFC6B3] px-3 text-sm"
               />
             </div>
           </div>
@@ -1227,13 +1194,13 @@ export function AdminMasterClient({
         }
       >
         {modalError && (
-          <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p className="mb-3 rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
             {modalError}
           </p>
         )}
-        <p className="text-sm text-[#44403C]">
+        <p className="text-sm text-[#3F433A]">
           Yakin ingin menghapus{' '}
-          <strong className="text-[#1C1917]">{deleteTarget?.label}</strong>?
+          <strong className="text-[#1A1C18]">{deleteTarget?.label}</strong>?
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setDeleteTarget(null)}>

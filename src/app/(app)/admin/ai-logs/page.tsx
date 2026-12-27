@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+﻿import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getCurrentProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
@@ -83,8 +83,8 @@ export default function AdminAiLogsPage() {
     <Suspense
       fallback={
         <div className="space-y-4" role="status" aria-live="polite">
-          <p className="text-sm text-[#57534E]">Memuat log aktivitas sistem...</p>
-          <div className="h-64 animate-pulse rounded-xl bg-white" />
+          <p className="eyebrow text-muted">Memuat log aktivitas sistem...</p>
+          <div className="h-64 animate-pulse rounded-[6px] border border-border bg-surface" />
         </div>
       }
     >
