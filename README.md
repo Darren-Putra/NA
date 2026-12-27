@@ -41,3 +41,11 @@ Aplikasi pembukuan operasional toko berbasis Next.js 16 (App Router, TypeScript,
    npm run dev
    ```
    Buka [http://localhost:3000](http://localhost:3000).
+   
+## Asisten Restock (agen AI)
+
+1. Jalankan `supabase/schema.sql`, lalu `supabase/agent.sql`.
+2. Buka menu **Asisten Restock** dan tulis, misalnya, "Cek barang yang mau habis dan siapkan belanjanya".
+3. Agen membaca stok, penjualan, dan harga supplier, lalu membuat draf. Pesanan dan perubahan harga hanya dijalankan setelah pemilik menekan **Setujui**.
+
+Catatan: agen memakai API Gemini langsung (`AI_API_KEY`, `AI_MODEL`). Pengiriman pesan dilakukan pemilik lewat tautan WhatsApp.

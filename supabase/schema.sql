@@ -517,23 +517,22 @@ drop policy if exists "uploads_select_authenticated" on storage.objects;
 create policy "uploads_select_authenticated"
   on storage.objects for select
   to authenticated
-  using (bucket_id = 'uploads');
+  using (bucket_id = 'uploads' and (storage.foldername(name))[2] = auth.uid()::text);
 
 drop policy if exists "uploads_insert_authenticated" on storage.objects;
 create policy "uploads_insert_authenticated"
   on storage.objects for insert
   to authenticated
-  with check (bucket_id = 'uploads');
+  with check (bucket_id = 'uploads' and (storage.foldername(name))[2] = auth.uid()::text);
 
 drop policy if exists "uploads_update_authenticated" on storage.objects;
 create policy "uploads_update_authenticated"
   on storage.objects for update
   to authenticated
-  using (bucket_id = 'uploads')
-  with check (bucket_id = 'uploads');
+  using (bucket_id = 'uploads' and (storage.foldername(name))[2] = auth.uid()::text);
 
 drop policy if exists "uploads_delete_authenticated" on storage.objects;
 create policy "uploads_delete_authenticated"
   on storage.objects for delete
   to authenticated
-  using (bucket_id = 'uploads');
+  using (bucket_id = 'uploads' and (storage.foldername(name))[2] = auth.uid()::text);
