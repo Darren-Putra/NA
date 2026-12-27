@@ -1,43 +1,58 @@
 # KasNiaga Ops
 
-Aplikasi pembukuan operasional toko berbasis Next.js 16 (App Router, TypeScript, Tailwind CSS v4). Setiap pengguna adalah pemilik toko mandiri yang mengelola stok dan harga jual produknya sendiri, mencatat buku penjualan harian, serta membandingkan harga beli bahan baku antar supplier tanpa memerlukan persetujuan administrator.
+Aplikasi pembukuan toko untuk usaha kecil (Next.js 16, TypeScript, Tailwind CSS 4, Supabase), dilengkapi **Asisten Toko**, agen AI yang membaca data toko dan mengajukan tindakan untuk disetujui pemilik.
 
-## Fitur Utama
+## Fitur
+- Dasbor penjualan dan stok menipis
+- Kelola produk, stok, dan harga jual
+- Catat penjualan dari foto buku atau manual
+- Bandingkan harga beli antar supplier
+- Asisten Toko: susun pesanan dan usulkan perubahan data
 
-- **Dasbor Toko (`/`)**: Ringkasan penjualan hari ini dan bulan ini, pemantauan produk dengan stok menipis atau habis, perbandingan harga bahan baku termurah, pengaturan identitas toko, serta riwayat catatan toko.
-- **Stok & Produk Jual (`/master`)**: Kelola daftar produk yang dijual toko beserta jumlah stok, satuan jual, harga jual, dan alias tulisan buku penjualan. Dilengkapi tombol penyesuaian stok cepat (`-1`, `+1`, dan `Isi Stok`).
-- **Buku Penjualan Harian (`/income/scan`)**: Pindai foto buku tulis penjualan harian atau catat manual. Sistem mencocokkan barang terjual ke produk jual toko, mengisi harga jual otomatis, memotong stok produk saat disimpan, serta mengembalikan stok otomatis apabila catatan penjualan dihapus.
-- **Bahan & Supplier (`/pricelist/upload`)**: Terpisah penuh dari produk jualan. Tempel teks daftar harga, unggah foto nota belanja, atau ketik manual harga beli bahan mentah dari berbagai supplier, lalu langsung lihat perbandingan supplier termurah di halaman yang sama.
-- **Administrasi Sistem (`/admin/ai-logs`, `/admin/master`)**: Khusus administrator untuk memantau log aktivitas pembacaan beserta pengaturannya, serta melihat akun pemilik toko dan mengoreksi data apabila diperlukan.
+## Pemasangan
 
-## Setup
+Butuh Node.js 20.12+, proyek Supabase, dan API AI berformat OpenAI yang mendukung *tool calling*.
 
-1. **Salin dan isi variabel lingkungan**
-   Salin `.env.example` menjadi `.env.local`, lalu isi nilai berikut:
+1. `npm install`
+2. Buat `.env.local`:
    ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
-   SUPABASE_SERVICE_ROLE_KEY=eyJ...
-   AI_API_KEY=AIza...
-   AI_MODEL=gemini-3.5-flash-lite
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   SUPABASE_SERVICE_ROLE_KEY=
+   AI_API_URL=https://penyedia-ai/v1/chat/completions
+   AI_API_KEY=
+   AI_MODEL=
    ```
+3. Di Supabase SQL Editor, jalankan `supabase/schema.sql`, lalu `supabase/agent.sql`.
+4. Pastikan bucket privat `uploads` ada di Storage.
+5. Isi data demo: `node scripts/seed-agent.mjs`
+6. `npm run dev`, lalu buka http://localhost:3000
 
-2. **Jalankan skema database**
-   Buka **SQL Editor** pada dashboard database Anda, tempel seluruh isi file [`supabase/schema.sql`](supabase/schema.sql), lalu klik **Run**. Skrip bersifat idempoten sehingga aman dijalankan untuk instalasi baru maupun pembaruan dari versi sebelumnya.
+**Akun demo:** `demo.agen@kasniaga.id` / `DemoKasNiaga2026!`
 
-3. **Pastikan bucket penyimpanan `uploads` tersedia**
-   Pastikan bucket private bernama `uploads` aktif pada menu Storage agar foto buku penjualan harian tersimpan permanen.
+## Memakai Asisten Toko
+Buka `/agent`, lalu tulis misalnya:
+- "Siapkan belanja dari supplier termurah"
+- "Ubah stok Telur Ayam jadi 20"
 
-4. **Menjadikan akun sebagai Administrator (opsional)**
-   Jika ingin mengakses menu pemantauan log dan pengelolaan akun lintas toko, jalankan perintah SQL berikut:
-   ```sql
-   update public.profiles
-   set role = 'admin'
-   where id = (select id from auth.users where email = 'email-anda@domain.com');
-   ```
+Periksa kartu draf, lalu tekan **Setujui** atau **Tolak**.
 
-5. **Jalankan server pengembangan**
-   ```bash
-   npm run dev
-   ```
-   Buka [http://localhost:3000](http://localhost:3000).
+## Yang Harus Diperhatikan
+- Jangan *commit* `.env.local`. `SUPABASE_SERVICE_ROLE_KEY` hanya untuk server.
+- Jalankan ulang `agent.sql` setiap kali berkasnya berubah.
+- Periksa nama, satuan, dan jumlah di draf sebelum menyetujui.
+- Pesanan tidak terkirim otomatis. Pemilik mengirimnya sendiri lewat WhatsApp.
+- Data toko dikirim ke penyedia AI, jadi pakai data fiktif saat menguji.
+- Seeder mengatur ulang data akun demo setiap dijalankan.
+
+## Jika Bermasalah
+| Gejala | Cek |
+|---|---|
+| Asisten tidak bisa dihubungi | isi `AI_*`, lalu lihat log terminal |
+| Riwayat gagal dimuat | `agent.sql` sudah dijalankan? |
+| Agen tidak membuat draf | model mendukung *tool calling*? |
+
+Setelah mengubah `.env.local`, mulai ulang server.
+
+## Penggunaan AI
+Sebagian kode agen dibuat dengan bantuan Claude (Anthropic).

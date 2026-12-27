@@ -33,6 +33,7 @@ interface NavItem {
 
 const SHOP_NAV: NavItem[] = [
   { href: '/', label: 'Dasbor Toko', icon: LayoutDashboard },
+  { href: '/agent', label: 'Asisten Restock', icon: Activity },
   { href: '/master', label: 'Stok & Produk Jual', icon: Package },
   { href: '/income/scan', label: 'Buku Penjualan', icon: ReceiptText },
   { href: '/pricelist/upload', label: 'Bahan & Supplier', icon: Truck },
