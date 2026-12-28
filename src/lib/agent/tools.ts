@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { matchProduct } from '@/lib/matcher';
+import { ANALYSIS_DECLARATIONS, runAnalysisTool } from './analysis';
 
 export interface ToolContext {
   supabase: SupabaseClient;
@@ -51,6 +52,7 @@ const tool = (name: string, description: string, properties: Record<string, unkn
 });
 
 export const TOOL_DECLARATIONS = [
+  ...ANALYSIS_DECLARATIONS,
   tool('baca_database', 'Baca ulang data toko terbaru.', {}),
   tool('ajukan_pesanan', 'Draf pesanan ke SATU supplier.', {
     items: { type: 'array', items: { type: 'object', properties: { price_entry_id: str, qty: num }, required: ['price_entry_id', 'qty'] } },
@@ -178,6 +180,7 @@ export async function runTool(ctx: ToolContext, name: string, args: unknown): Pr
     }
 
     default:
+      if (ANALYSIS_DECLARATIONS.some((d) => d.name === name)) return runAnalysisTool(ctx, name, args);
       throw new Error(`Tool tidak dikenal: ${name}`);
   }
 }
