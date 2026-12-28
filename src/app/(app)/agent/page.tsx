@@ -48,6 +48,9 @@ interface Action {
 
 const STEP: Record<string, string> = {
   baca_database: 'Membaca data toko',
+  analisis_penjualan: 'Menganalisis penjualan',
+  rencana_belanja: 'Memprediksi kebutuhan belanja',
+  cek_harga_pasar: 'Mencari dan menganalisis harga pasar',
   ajukan_pesanan: 'Menyusun pesanan',
   ajukan_ubah_produk: 'Menyusun perubahan produk',
   ajukan_tambah_produk: 'Menyusun produk baru',
@@ -79,9 +82,22 @@ const STATUS: Record<Action['status'], { label: string; className: string }> = {
 const SUGGESTIONS = [
   'Barang apa yang hampir habis?',
   'Siapkan belanja dari supplier termurah',
+  'Ringkas penjualan 30 hari terakhir',
+  'Rencana belanja dengan anggaran 1 juta',
+  'Cek harga pasar telur ayam',
   'Ubah stok Telur Ayam jadi 20',
-  'Apa produk paling laris bulan ini?',
 ];
+
+const withLinks = (text: string) =>
+  text.split(/(https?:\/\/[^\s<>()]*[^\s<>().,;:])/g).map((part, i) =>
+    i % 2 ? (
+      <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="break-all text-accent underline">
+        {part}
+      </a>
+    ) : (
+      part
+    )
+  );
 
 const show = (field: string, v: unknown) => {
   if (v == null || v === '') return '-';
@@ -423,6 +439,7 @@ export default function AgentPage() {
                         )}
                         <p className="break-words whitespace-pre-wrap leading-relaxed text-ink">
                           {m.content}
+                          {withLinks(m.content)}
                         </p>
                       </div>
                     </div>
