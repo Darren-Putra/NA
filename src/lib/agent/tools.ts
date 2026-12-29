@@ -13,7 +13,7 @@ export interface ToolContext {
 export async function loadSnapshot({ supabase, userId, sessionId }: ToolContext) {
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
   const [products, stores, prices, sales, actions] = await Promise.all([
-    supabase.from('products').select('id, name, aliases, unit, stock, default_price').eq('owner_id', userId).order('name').limit(200),
+    supabase.from('products').select('id, name, aliases, unit, stock, default_price, avg_cost').eq('owner_id', userId).order('name').limit(200),
     supabase.from('stores').select('id, name, contact, location').eq('owner_id', userId).limit(50),
     supabase.from('price_entries').select('id, store_id, raw_product_name, price, unit').eq('created_by', userId)
       .order('recorded_at', { ascending: false }).limit(200),
@@ -29,10 +29,13 @@ export async function loadSnapshot({ supabase, userId, sessionId }: ToolContext)
   for (const row of sales.data) {
     if (row.product_id) sold.set(row.product_id, (sold.get(row.product_id) ?? 0) + Number(row.qty));
   }
+  const { data: bought } = await supabase.from('cash_entries').select('date, note, amount')
+    .eq('owner_id', userId).not('stock_qty', 'is', null).order('date', { ascending: false }).limit(20);
   return {
+    pembelian_terakhir: bought ?? [],
     produk: products.data.map((p) => ({
       id: p.id, nama: p.name, satuan: p.unit, stok: Number(p.stock),
-      harga_jual: p.default_price, terjual_30_hari: sold.get(p.id) ?? 0,
+      harga_jual: p.default_price, modal_rata_rata: p.avg_cost, terjual_30_hari: sold.get(p.id) ?? 0,
     })),
     supplier: stores.data.map((s) => ({ id: s.id, nama: s.name, kontak: s.contact, lokasi: s.location })),
     harga_beli: prices.data.map((e) => ({
@@ -54,6 +57,10 @@ const tool = (name: string, description: string, properties: Record<string, unkn
 export const TOOL_DECLARATIONS = [
   ...ANALYSIS_DECLARATIONS,
   tool('baca_database', 'Baca ulang data toko terbaru.', {}),
+  tool('ajukan_pembelian_stok', 'Catat barang yang SUDAH dibeli tunai: stok bertambah dan kas keluar setelah disetujui.', {
+    product_id: str, supplier: str, qty: num, satuan_beli: str,
+    isi_per_satuan: { type: 'number', description: 'Berapa satuan stok produk dalam 1 satuan beli' }, harga_per_satuan: num,
+  }, ['product_id', 'supplier', 'qty', 'satuan_beli', 'isi_per_satuan', 'harga_per_satuan']),
   tool('ajukan_pesanan', 'Draf pesanan ke SATU supplier.', {
     items: { type: 'array', items: { type: 'object', properties: { price_entry_id: str, qty: num }, required: ['price_entry_id', 'qty'] } },
   }, ['items']),
@@ -158,6 +165,27 @@ export async function runTool(ctx: ToolContext, name: string, args: unknown): Pr
         store_id: id, alasan: text, name: text.optional(), contact: text.optional(), location: text.optional(),
       }).parse(args);
       return proposeUpdate(ctx, 'stores', store_id, values, alasan);
+    }
+
+    case 'ajukan_pembelian_stok': {
+      const d = z.object({
+        product_id: id, supplier: text, qty: z.coerce.number().positive(), satuan_beli: text,
+        isi_per_satuan: z.coerce.number().positive(), harga_per_satuan: z.coerce.number().positive(),
+      }).parse(args);
+      const product = await findRow(ctx, 'products', d.product_id);
+      const added = d.qty * d.isi_per_satuan;
+      const unitCost = d.harga_per_satuan / d.isi_per_satuan;
+      const lama = product.avg_cost == null ? null : Number(product.avg_cost);
+      return createAction(ctx, 'beli_stok', {
+        title: `Beli ${d.qty} ${d.satuan_beli} ${product.name} dari ${d.supplier}`,
+        purchase: d,
+        reason: `1 ${d.satuan_beli} = ${d.isi_per_satuan} ${product.unit}, ${d.harga_per_satuan} per ${d.satuan_beli}. Pastikan sudah benar.`,
+        changes: [
+          { field: 'stock', label: `Stok (${product.unit})`, before: Number(product.stock), after: Number(product.stock) + added },
+          { field: 'default_price', label: `Modal per ${product.unit} (pembelian ini)`, before: lama, after: Math.round(unitCost) },
+          { field: 'price', label: 'Kas keluar', before: null, after: d.qty * d.harga_per_satuan },
+        ],
+      });
     }
 
     case 'ajukan_pesanan': {

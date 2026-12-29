@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
+import { today } from '@/lib/cashflow';
 import { OWNER_COLUMN, type Table } from '@/lib/agent/tools';
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
@@ -14,6 +15,7 @@ const ALLOWED: Record<Table, string[]> = {
 };
 
 interface Payload {
+  purchase?: { product_id: string; supplier: string; qty: number; satuan_beli: string; isi_per_satuan: number; harga_per_satuan: number };
   table?: Table;
   target_id?: string;
   values?: Record<string, unknown>;
@@ -36,6 +38,16 @@ async function execute(supabase: Client, userId: string, type: string, p: Payloa
     const digits = (p.contact ?? '').replace(/\D/g, '').replace(/^0/, '62');
     const phone = digits.length >= 10 ? digits : '';
     return { url: `https://wa.me/${phone}?text=${encodeURIComponent(p.message ?? '')}` };
+  }
+
+  if (type === 'beli_stok') {
+    const d = p.purchase!;
+    const { error } = await supabase.rpc('record_purchase', {
+      p_product: d.product_id, p_supplier: d.supplier, p_qty: d.qty, p_unit: d.satuan_beli,
+      p_content: d.isi_per_satuan, p_price: d.harga_per_satuan, p_date: today(),
+    });
+    if (error) throw new Error(error.message);
+    return { done: true };
   }
 
   if (type === 'hapus_harga') {
