@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { matchProduct } from '@/lib/matcher';
 import type { ToolContext } from './tools';
+import { summarize } from '@/lib/cashflow';
 
 const DAY = 86_400_000;
-const dateAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString().slice(0, 10);
+const dateAgo = (n: number) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date(Date.now() - n * DAY));
 
 async function loadSales({ supabase, userId }: ToolContext, days: number) {
   const rows: { product_id: string | null; name: string; qty: number; subtotal: number; date: string }[] = [];
@@ -170,6 +172,7 @@ const tool = (name: string, description: string, properties: Record<string, unkn
 });
 
 export const ANALYSIS_DECLARATIONS = [
+  tool('analisis_keuangan', 'Arus kas, saldo, perkiraan laba dan margin produk bulan ini. Sampaikan bila data modal belum lengkap.', {}),
   tool('analisis_penjualan', 'Ringkasan penjualan: omzet, tren, produk paling laris dan lambat.', { hari: { type: 'number' } }),
   tool('rencana_belanja', 'Prediksi kebutuhan beli dan rekomendasi pemasok, bisa dibatasi anggaran (rupiah).',
     { anggaran: { type: 'number' }, target_hari: { type: 'number' } }),
@@ -179,6 +182,7 @@ export const ANALYSIS_DECLARATIONS = [
 
 /** Mengembalikan undefined bila nama tool bukan milik modul ini. */
 export function runAnalysisTool(ctx: ToolContext, name: string, args: unknown): Promise<unknown> | undefined {
+  if (name === 'analisis_keuangan') return summarize(ctx.supabase, ctx.userId);
   if (name === 'analisis_penjualan') {
     const { hari } = z.object({ hari: z.coerce.number().int().min(1).max(90).default(30) }).parse(args);
     return analisisPenjualan(ctx, hari);

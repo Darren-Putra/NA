@@ -38,6 +38,7 @@ const SHOP_NAV: NavItem[] = [
   { href: '/master', label: 'Stok & Produk Jual', icon: Package },
   { href: '/income/scan', label: 'Buku Penjualan', icon: ReceiptText },
   { href: '/pricelist/upload', label: 'Bahan & Supplier', icon: Truck },
+  { href: '/toko', label: 'Data Toko', icon: Package },
 ];
 
 const ADMIN_NAV: NavItem[] = [

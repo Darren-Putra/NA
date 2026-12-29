@@ -536,3 +536,107 @@ create policy "uploads_delete_authenticated"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'uploads' and (storage.foldername(name))[2] = auth.uid()::text);
+
+-- ============================================================================
+-- 7. Cashflow
+-- ============================================================================
+create table if not exists public.cash_entries (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  date date not null default current_date,
+  type text not null check (type in ('masuk','keluar')),
+  category text not null,
+  note text not null default '',
+  amount numeric not null check (amount > 0),
+  created_at timestamptz not null default now()
+);
+alter table public.cash_entries enable row level security;
+drop policy if exists cash_own on public.cash_entries;
+create policy cash_own on public.cash_entries for all to authenticated
+  using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+-- ============================================================================
+-- 8. Pembukuan
+-- ============================================================================
+alter table public.products add column if not exists avg_cost numeric;
+alter table public.income_items add column if not exists unit_cost numeric;
+alter table public.cash_entries add column if not exists product_id uuid references public.products(id) on delete set null;
+alter table public.cash_entries add column if not exists stock_qty numeric;
+alter table public.cash_entries add column if not exists unit_cost numeric;
+
+-- Modal dikunci saat barang terjual, supaya laba lama tidak berubah.
+create or replace function public.set_unit_cost() returns trigger language plpgsql as $$
+begin
+  if new.unit_cost is null then
+    select avg_cost into new.unit_cost from public.products where id = new.product_id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_unit_cost on public.income_items;
+create trigger trg_unit_cost before insert on public.income_items for each row execute function public.set_unit_cost();
+
+-- Stok, modal rata-rata, kas keluar, dan harga supplier tersimpan bersama atau tidak sama sekali.
+create or replace function public.record_purchase(
+  p_product uuid, p_supplier text, p_qty numeric, p_unit text, p_content numeric, p_price numeric, p_date date
+) returns void language plpgsql security invoker set search_path = public as $$
+declare prod products; v_store uuid; v_add numeric; v_cost numeric; v_old numeric;
+begin
+  if p_qty <= 0 or p_content <= 0 or p_price <= 0 then raise exception 'Jumlah, isi, dan harga harus lebih dari 0'; end if;
+  select * into prod from products where id = p_product and owner_id = auth.uid() for update;
+  if not found then raise exception 'Produk tidak ditemukan'; end if;
+  select id into v_store from stores where owner_id = auth.uid() and lower(name) = lower(trim(p_supplier)) limit 1;
+  if v_store is null then
+    insert into stores (owner_id, name) values (auth.uid(), trim(p_supplier)) returning id into v_store;
+  end if;
+  v_add := p_qty * p_content;
+  v_cost := p_price / p_content;
+  v_old := greatest(prod.stock, 0);
+  update products set stock = prod.stock + v_add,
+    avg_cost = (v_old * coalesce(prod.avg_cost, v_cost) + v_add * v_cost) / (v_old + v_add)
+    where id = prod.id;
+  insert into stock_movements (product_id, user_id, change_amount, stock_before, stock_after, reason_type, note)
+    values (prod.id, auth.uid(), v_add, prod.stock, prod.stock + v_add, 'manual_adjustment', 'Pembelian dari ' || trim(p_supplier));
+  insert into cash_entries (owner_id, date, type, category, note, amount, product_id, stock_qty, unit_cost)
+    values (auth.uid(), p_date, 'keluar', 'Belanja stok',
+      p_qty || ' ' || p_unit || ' ' || prod.name || ' dari ' || trim(p_supplier), p_qty * p_price, prod.id, v_add, v_cost);
+  insert into price_entries (store_id, raw_product_name, price, unit, created_by)
+    values (v_store, prod.name, round(v_cost, 2), prod.unit, auth.uid());
+end $$;
+
+-- Pembelian stok tidak boleh dihapus.
+drop function if exists public.cancel_purchase(uuid);
+drop policy if exists cash_keep_purchase on public.cash_entries;
+create policy cash_keep_purchase on public.cash_entries
+  as restrictive for delete to authenticated
+  using (stock_qty is null);
+
+-- ============================================================================
+-- 9. Data usaha hanya untuk pemiliknya (admin tidak punya akses)
+-- ============================================================================
+do $$
+declare p record; t text; cond text;
+begin
+  for p in select tablename, policyname from pg_policies
+    where schemaname = 'public'
+      and tablename in ('stores','products','price_entries','income_logs','income_items','stock_movements')
+  loop
+    execute format('drop policy %I on public.%I', p.policyname, p.tablename);
+  end loop;
+
+  foreach t in array array['stores','products','price_entries','income_logs','income_items'] loop
+    cond := case t
+      when 'stores' then 'owner_id = auth.uid()'
+      when 'products' then 'owner_id = auth.uid()'
+      when 'income_items' then 'exists (select 1 from public.income_logs l where l.id = income_log_id and l.created_by = auth.uid())'
+      else 'created_by = auth.uid()'
+    end;
+    execute format('create policy %I on public.%I for all to authenticated using (%s) with check (%s)', t || '_owner', t, cond, cond);
+  end loop;
+end $$;
+
+create policy stock_movements_read on public.stock_movements
+  for select to authenticated using (user_id = auth.uid());
+create policy stock_movements_add on public.stock_movements
+  for insert to authenticated with check (user_id = auth.uid());
+
+notify pgrst, 'reload schema';

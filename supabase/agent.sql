@@ -28,7 +28,7 @@ create table if not exists public.agent_actions (
 
 alter table public.agent_actions drop constraint if exists agent_actions_type_check;
 alter table public.agent_actions add constraint agent_actions_type_check
-  check (type in ('kirim_pesanan','ubah_harga','ubah_data','tambah_data','hapus_harga'));
+  check (type in ('kirim_pesanan','ubah_harga','ubah_data','tambah_data','hapus_harga','beli_stok'));
 
 do $$
 declare t text;
@@ -39,3 +39,5 @@ begin
     execute format('create policy %I on public.%I for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid())', t || '_own', t);
   end loop;
 end $$;
+
+notify pgrst, 'reload schema';
