@@ -1,0 +1,18 @@
+name: Deploy to Raspberry Pi
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Pull, Build & Restart
+        run: |
+          cd /home/admin/NA
+          git pull origin main
+          npm install
+          npm run build
+          sudo systemctl restart na-web.service
