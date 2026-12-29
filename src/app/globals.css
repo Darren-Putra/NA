@@ -94,6 +94,35 @@
   }
 }
 
+/* Halaman full-width (ditandai data-fullbleed): lepas batas lebar dan padding
+   besar dari pembungkusnya. Halaman lain tidak terpengaruh. */
+/* Jarak KIRI sengaja tidak disentuh: di situ tempat sidebar aplikasi. */
+main:has([data-fullbleed]) {
+  max-width: none;
+  padding-top: 0.75rem;
+  padding-right: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+main :has([data-fullbleed]) {
+  max-width: none;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Panel riwayat chat: di HP dibuka lewat tombol, mulai 768px selalu tampil. */
+.chat-history { display: none; width: 100%; }
+.chat-history.is-open { display: flex; }
+.chat-room { display: flex; }
+.chat-room.is-covered { display: none; }
+.chat-toggle { display: flex; }
+
+@media (min-width: 768px) {
+  .chat-history { display: flex; width: 15rem; }
+  .chat-room.is-covered { display: flex; }
+  .chat-toggle { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
