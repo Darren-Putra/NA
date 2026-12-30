@@ -103,11 +103,6 @@ Setelah mengubah `.env.local`, mulai ulang server.
 - `supabase/` — `schema.sql` dan `agent.sql`.
 - `scripts/` — seeder data demo.
 
-## Pengembang
-
-**Kevin Qiendra Syahputra**
-Email: kevinqius5@gmail.com
-
 ## Penggunaan AI
 
 Sebagian kode agen dan penyesuaian antarmuka dibuat dengan bantuan asisten AI (Claude/Anthropic dan OpenCode).
