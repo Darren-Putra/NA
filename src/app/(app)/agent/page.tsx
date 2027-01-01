@@ -107,11 +107,40 @@ const show = (field: string, v: unknown) => {
 const formatWhen = (iso: string) => {
   try {
     return new Intl.DateTimeFormat('id-ID', {
-      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+      hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta',
     }).format(new Date(iso));
   } catch {
-    return iso;
+    return '';
   }
+};
+
+const wibDateKey = (date: Date) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(date);
+
+const dateKeyOf = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? 'unknown' : wibDateKey(d);
+};
+
+const dateHeading = (key: string) => {
+  if (key === 'unknown') return 'Tidak diketahui';
+  const now = new Date();
+  if (key === wibDateKey(now)) return 'Hari ini';
+  if (key === wibDateKey(new Date(now.getTime() - 86_400_000))) return 'Kemarin';
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta',
+  }).format(new Date(`${key}T00:00:00+07:00`));
+};
+
+const groupSessions = (list: Session[]) => {
+  const groups: { key: string; label: string; items: Session[] }[] = [];
+  for (const s of list) {
+    const key = dateKeyOf(s.created_at);
+    const last = groups[groups.length - 1];
+    if (last?.key === key) last.items.push(s);
+    else groups.push({ key, label: dateHeading(key), items: [s] });
+  }
+  return groups;
 };
 
 export default function AgentPage() {
@@ -246,55 +275,67 @@ export default function AgentPage() {
       data-fullbleed
       className="flex h-dvh w-full overflow-hidden bg-surface">
       {/* Riwayat */}
-      <aside className={`chat-history ${showHistory ? 'is-open' : ''} shrink-0 flex-col bg-[#12231D] text-[#F4EFE4]`}>
-        <div className="flex items-center gap-2 p-3">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => open(null)}
-            className="flex min-h-11 flex-1 items-center gap-2 rounded-[4px] border border-white/15 px-3 text-[13px] font-semibold hover:bg-white/10 disabled:opacity-50"
-          >
-            <MessageSquarePlus className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
-            Percakapan baru
-          </button>
+      <aside className={`chat-history ${showHistory ? 'is-open' : ''} shrink-0 flex-col bg-[#EFECE3] text-ink`}>
+        <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
+          <span className="font-display text-base font-semibold text-ink">Riwayat Chat</span>
           <button
             type="button"
             onClick={() => setShowHistory(false)}
             aria-label="Tutup riwayat"
-            className="chat-toggle h-11 w-11 items-center justify-center"
+            className="chat-toggle h-11 w-11 items-center justify-center rounded-[4px] text-muted hover:bg-white/60 hover:text-ink"
           >
             <XCircle className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <ul className="flex-1 overflow-y-auto px-2 pb-2">
+        <div className="px-3 pb-3">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => open(null)}
+            className="flex min-h-11 w-full items-center gap-2 rounded-[8px] border border-border bg-surface px-3 text-[13px] font-semibold text-ink hover:border-gold disabled:opacity-50"
+          >
+            <MessageSquarePlus className="h-4 w-4 text-accent" aria-hidden="true" />
+            Chat Baru
+          </button>
+        </div>
+        <ul className="flex-1 overflow-y-auto px-2 pb-3">
           {sessions.length === 0 && (
-            <li className="px-2 py-3 text-xs text-[#8FA093]">Belum ada riwayat.</li>
+            <li className="px-2 py-3 text-xs text-muted">Belum ada riwayat.</li>
           )}
-          {sessions.map((s) => (
-            <li
-              key={s.id}
-              className={`group mb-1 flex rounded-[4px] ${s.id === sessionId ? 'bg-white/10' : 'hover:bg-white/5'}`}
-            >
-              <button type="button" disabled={busy} onClick={() => open(s.id)} className="min-w-0 flex-1 px-2 py-2 text-left">
-                <span className="block truncate text-[13px]">{s.title}</span>
-                <span className="block text-[11px] text-[#8FA093]">{formatWhen(s.created_at)}</span>
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => remove(s.id)}
-                aria-label={`Hapus percakapan: ${s.title}`}
-                className="flex w-11 items-center md:w-8 justify-center text-[#8FA093] opacity-0 hover:text-[#E0B3A7] focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+          {groupSessions(sessions).map((group) => (
+            <li key={group.key}>
+              <p className="px-2 pt-3 pb-1 font-sans text-[11px] font-semibold tracking-wide text-ink-soft uppercase">{group.label}</p>
+              <ul>
+                {group.items.map((s) => {
+                  const active = s.id === sessionId;
+                  return (
+                    <li key={s.id} className="group border-b border-border last:border-b-0">
+                      <div className={`flex my-1 rounded-[6px] transition-colors ${active ? 'bg-accent-soft' : 'hover:bg-white/60'}`}>
+                        <button type="button" disabled={busy} onClick={() => open(s.id)} className="min-w-0 flex-1 px-3 py-2 text-left">
+                          <span className={`block truncate text-[13px] ${active ? 'font-semibold text-accent' : 'text-ink-soft'}`}>{s.title}</span>
+                          <span className={`block text-[11px] ${active ? 'text-accent/70' : 'text-muted'}`}>{formatWhen(s.created_at)}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => remove(s.id)}
+                          aria-label={`Hapus percakapan: ${s.title}`}
+                          className={`flex w-11 items-center md:w-8 justify-center opacity-0 hover:text-[#8E2F1F] focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100 ${active ? 'text-accent/70' : 'text-muted'}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </li>
           ))}
         </ul>
       </aside>
 
       {/* Percakapan */}
-      <section className={`chat-room ${showHistory ? 'is-covered' : ''} min-w-0 flex-1 flex-col`}>
+      <section className={`chat-room ${showHistory ? 'is-covered' : ''} min-w-0 flex-1 flex-col md:border-l md:border-border`}>
         <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div className="min-w-0">
             <h1 className="font-display text-xl font-semibold text-ink">Asisten Toko</h1>
