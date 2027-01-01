@@ -250,30 +250,36 @@ export function AppShell({ profile, userEmail, children }: AppShellProps) {
       </header>
 
       {/* Mobile drawer */}
-      {drawerOpen && (
+      <div
+        className={`fixed inset-0 z-50 flex md:hidden ${drawerOpen ? '' : 'pointer-events-none'}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu navigasi"
+        aria-hidden={!drawerOpen}
+        inert={!drawerOpen}
+      >
         <div
-          className="fixed inset-0 z-50 flex md:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu navigasi"
+          className={`drawer-backdrop fixed inset-0 bg-black/50 transition-opacity duration-200 ease-out ${
+            drawerOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+          onClick={() => setDrawerOpen(false)}
+        />
+        <div
+          className={`relative z-10 flex w-[280px] max-w-[85vw] flex-col bg-[#12231D] shadow-2xl transition-transform duration-200 ease-out ${
+            drawerOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
         >
-          <div
-            className="fixed inset-0 bg-black/50"
+          <button
+            type="button"
             onClick={() => setDrawerOpen(false)}
-          />
-          <div className="relative z-10 flex w-[280px] max-w-[85vw] flex-col shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(false)}
-              aria-label="Tutup menu navigasi"
-              className="absolute top-4 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-[4px] text-[#C9D2C6] hover:bg-surface/10 hover:text-white"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-            {sidebarContent}
-          </div>
+            aria-label="Tutup menu navigasi"
+            className="absolute top-4 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-[4px] text-[#C9D2C6] hover:bg-surface/10 hover:text-white"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+          {sidebarContent}
         </div>
-      )}
+      </div>
 
       {/* Main content */}
       <main className="flex-1 md:pl-[264px]">

@@ -97,17 +97,17 @@
 /* Halaman full-width (ditandai data-fullbleed): lepas batas lebar dan padding
    besar dari pembungkusnya. Halaman lain tidak terpengaruh. */
 /* Jarak KIRI sengaja tidak disentuh: di situ tempat sidebar aplikasi. */
+/* Jarak kiri tetap dari md:pl-[264px] di AppShell: itu tempat sidebar. */
 main:has([data-fullbleed]) {
   max-width: none;
-  padding-top: 0.75rem;
-  padding-right: 0.75rem;
-  padding-bottom: 0.75rem;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
 }
 
 main :has([data-fullbleed]) {
   max-width: none;
-  padding-top: 0;
-  padding-bottom: 0;
+  padding: 0;
 }
 
 /* Panel riwayat chat: di HP dibuka lewat tombol, mulai 768px selalu tampil. */

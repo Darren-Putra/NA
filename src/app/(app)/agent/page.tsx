@@ -134,8 +134,8 @@ export default function AgentPage() {
       const el = shell.current;
       if (!el) return;
       const viewport = window.visualViewport?.height ?? window.innerHeight;
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      el.style.height = `${Math.max(360, viewport - top - 12)}px`;
+      const top = Math.max(0, el.getBoundingClientRect().top);
+      el.style.height = `${Math.max(360, viewport - top)}px`;
     };
     fit();
     window.addEventListener('resize', fit);
@@ -244,7 +244,7 @@ export default function AgentPage() {
     <div
       ref={shell}
       data-fullbleed
-      className="flex h-[calc(100dvh-5rem)] w-full overflow-hidden rounded-[8px] border border-border bg-surface">
+      className="flex h-dvh w-full overflow-hidden bg-surface">
       {/* Riwayat */}
       <aside className={`chat-history ${showHistory ? 'is-open' : ''} shrink-0 flex-col bg-[#12231D] text-[#F4EFE4]`}>
         <div className="flex items-center gap-2 p-3">
