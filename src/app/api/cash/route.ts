@@ -114,7 +114,7 @@ export async function POST(request: Request) {
 
   if (entries.length) {
     const { error } = await db.from('cash_entries').insert(entries.map((e) => ({ ...e, owner_id: profile.id })));
-    if (error) return fail('Gagal menyimpan. Sudah menjalankan cashflow.sql?', 500);
+    if (error) return fail('Gagal menyimpan. Sudah menjalankan schema.sql?', 500);
   }
   return NextResponse.json({ saved: entries.length });
 }

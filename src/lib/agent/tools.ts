@@ -65,7 +65,10 @@ export const TOOL_DECLARATIONS = [
     items: { type: 'array', items: { type: 'object', properties: { price_entry_id: str, qty: num }, required: ['price_entry_id', 'qty'] } },
   }, ['items']),
   tool('ajukan_ubah_produk', 'Usulkan perubahan nama, satuan, stok, atau harga jual produk. Isi hanya yang berubah.',
-    { product_id: str, name: str, unit: str, stock: num, default_price: num, alasan: str }, ['product_id', 'alasan']),
+    { product_id: str, name: str, unit: str, stock: num, default_price: num, alasan: str,
+      koreksi_hitung: { type: 'boolean', description: 'true hanya jika angka stok dulu salah input' } }, ['product_id', 'alasan']),
+  tool('ajukan_penjualan', 'Barang TERJUAL: stok berkurang dan pemasukan tercatat sesuai harga jual.', { product_id: str, qty: num }, ['product_id', 'qty']),
+  tool('ajukan_stok_keluar', 'Barang keluar TANPA uang (rusak, hilang, kedaluwarsa, dipakai sendiri).', { product_id: str, qty: num, alasan: str }, ['product_id', 'qty', 'alasan']),
   tool('ajukan_tambah_produk', 'Usulkan produk baru.',
     { name: str, unit: str, stock: num, default_price: num }, ['name', 'unit', 'stock', 'default_price']),
   tool('ajukan_ubah_harga_supplier', 'Usulkan perubahan nama bahan, harga beli, atau satuan pada catatan supplier.',
@@ -127,10 +130,14 @@ export async function runTool(ctx: ToolContext, name: string, args: unknown): Pr
       return loadSnapshot(ctx);
 
     case 'ajukan_ubah_produk': {
-      const { product_id, alasan, ...values } = z.object({
-        product_id: id, alasan: text, name: text.optional(), unit: text.optional(),
+      const { product_id, alasan, koreksi_hitung, ...values } = z.object({
+        product_id: id, alasan: text, koreksi_hitung: z.boolean().optional(), name: text.optional(), unit: text.optional(),
         stock: amount.optional(), default_price: amount.optional(),
       }).parse(args);
+      const before = await findRow(ctx, 'products', product_id);
+      if (values.stock !== undefined && values.stock < Number(before.stock) && !koreksi_hitung) {
+        throw new Error('Untuk mengurangi stok gunakan ajukan_penjualan atau ajukan_stok_keluar.');
+      }
       return proposeUpdate(ctx, 'products', product_id, values, alasan);
     }
 
@@ -185,6 +192,28 @@ export async function runTool(ctx: ToolContext, name: string, args: unknown): Pr
           { field: 'default_price', label: `Modal per ${product.unit} (pembelian ini)`, before: lama, after: Math.round(unitCost) },
           { field: 'price', label: 'Kas keluar', before: null, after: d.qty * d.harga_per_satuan },
         ],
+      });
+    }
+
+    case 'ajukan_penjualan':
+    case 'ajukan_stok_keluar': {
+      const sale = name === 'ajukan_penjualan';
+      const d = z.object({ product_id: id, qty: z.coerce.number().positive(), alasan: text.optional() }).parse(args);
+      if (!sale && !d.alasan) throw new Error('Alasan wajib diisi.');
+      const p = await findRow(ctx, 'products', d.product_id);
+      const stock = Number(p.stock);
+      const price = Number(p.default_price ?? 0);
+      if (stock < d.qty) throw new Error(`Stok tidak cukup, tersisa ${stock}.`);
+      if (sale && price <= 0) throw new Error('Harga jual produk belum diisi.');
+      const changes: { field: string; label: string; before: unknown; after: unknown }[] = [
+        { field: 'stock', label: `Stok (${p.unit})`, before: stock, after: stock - d.qty },
+      ];
+      if (sale) changes.push({ field: 'price', label: 'Pemasukan', before: null, after: d.qty * price });
+      return createAction(ctx, sale ? 'jual_stok' : 'stok_keluar', {
+        title: `${sale ? 'Penjualan' : 'Barang keluar'} ${d.qty} ${p.unit} ${p.name}`,
+        out: { product_id: d.product_id, qty: d.qty, reason: sale ? null : d.alasan },
+        reason: sale ? `Harga jual ${price} per ${p.unit}.` : `${d.alasan}. Tanpa pemasukan; modalnya dihitung sebagai kerugian.`,
+        changes,
       });
     }
 

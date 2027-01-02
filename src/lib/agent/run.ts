@@ -1,3 +1,5 @@
+import { getSettings } from '@/lib/app-settings';
+import { logUsage } from '@/lib/ai-usage';
 import { TOOL_DECLARATIONS, loadSnapshot, runTool, type ToolContext } from './tools';
 
 const SYSTEM = `Anda Asisten Toko di aplikasi KasNiaga Ops. Jawab dalam Bahasa Indonesia yang ramah, singkat, dan rapi.
@@ -15,6 +17,9 @@ Cara bekerja:
 8. Anda hanya mengajukan. Jangan pernah mengatakan data sudah berubah atau pesanan sudah terkirim kecuali statusnya approved.
 
 Pembelian dan stok:
+- "terjual", "laku", "dibeli pelanggan": gunakan ajukan_penjualan.
+- "rusak", "hilang", "kedaluwarsa", "dipakai sendiri": gunakan ajukan_stok_keluar dengan alasan.
+- Jika pemilik hanya bilang kurangi stok tanpa sebab, tanyakan: terjual atau sebab lain?
 - Jika pemilik bilang sudah membeli atau menambah stok dari supplier, gunakan ajukan_pembelian_stok, bukan ajukan_ubah_produk.
 - ajukan_ubah_produk untuk stok hanya untuk koreksi hitung (rusak, hilang, salah input) tanpa uang keluar.
 - Jika satuan beli berbeda dari satuan stok (misalnya piring dan kg), tanyakan 1 satuan beli isinya berapa. Jangan menebak.
@@ -61,12 +66,15 @@ async function complete(messages: ChatMessage[]): Promise<ChatMessage> {
     signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`AI HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const message = (await res.json()).choices?.[0]?.message;
+  const json = await res.json();
+  await logUsage('asisten', model, json.usage?.prompt_tokens, json.usage?.completion_tokens);
+  const message = json.choices?.[0]?.message;
   if (!message) throw new Error('Balasan AI kosong.');
   return message;
 }
 
 export async function runAgent(ctx: ToolContext, history: History[]) {
+  const settings = await getSettings(ctx.supabase);
   const snapshot = await loadSnapshot(ctx);
   const messages: ChatMessage[] = [
     { role: 'system', content: `${SYSTEM}\n\nDATA TOKO:\n${JSON.stringify(snapshot)}` },
@@ -74,7 +82,7 @@ export async function runAgent(ctx: ToolContext, history: History[]) {
   ];
   const steps: Step[] = [{ tool: 'baca_database', ok: true }];
 
-  for (let turn = 0; turn < 8; turn++) {
+  for (let turn = 0; turn < settings.max_agent_steps; turn++) {
     const reply = await complete(messages);
     const calls = reply.tool_calls ?? [];
     if (calls.length === 0) {
@@ -86,6 +94,9 @@ export async function runAgent(ctx: ToolContext, history: History[]) {
       const name = call.function.name;
       let result: unknown;
       try {
+        if (name === 'cek_harga_pasar' && !settings.market_price_enabled) {
+          throw new Error('Cek harga pasar dinonaktifkan oleh admin.');
+        }
         result = { output: await runTool(ctx, name, JSON.parse(call.function.arguments || '{}')) };
         steps.push({ tool: name, ok: true });
       } catch (err) {

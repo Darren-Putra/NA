@@ -28,7 +28,7 @@ create table if not exists public.agent_actions (
 
 alter table public.agent_actions drop constraint if exists agent_actions_type_check;
 alter table public.agent_actions add constraint agent_actions_type_check
-  check (type in ('kirim_pesanan','ubah_harga','ubah_data','tambah_data','hapus_harga','beli_stok'));
+  check (type in ('kirim_pesanan','ubah_harga','ubah_data','tambah_data','hapus_harga','beli_stok','jual_stok','stok_keluar'));
 
 do $$
 declare t text;

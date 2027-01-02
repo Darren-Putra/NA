@@ -1,3 +1,4 @@
+import { logUsage } from '@/lib/ai-usage';
 import { GoogleGenAI } from '@google/genai';
 
 export class GeminiApiError extends Error {
@@ -177,6 +178,27 @@ async function callOpenAiCompatible({
     }>;
   };
 
+const usage = (
+    json as {
+      usage?: {
+        prompt_tokens?: number;
+        completion_tokens?: number;
+        prompt_tokens_details?: { cached_tokens?: number };
+        input_tokens_details?: { cached_tokens?: number };
+      };
+    }
+  ).usage;
+
+  const cachedTokens =
+    usage?.prompt_tokens_details?.cached_tokens ??
+    usage?.input_tokens_details?.cached_tokens ??
+    0;
+
+  const promptTokensPure = Math.max(0, (usage?.prompt_tokens ?? 0) - cachedTokens);
+  const completionTokens = Math.max(0, usage?.completion_tokens ?? 0);
+
+  await logUsage('baca_foto_teks', model, promptTokensPure, completionTokens);
+
   const content = json.choices?.[0]?.message?.content;
   if (typeof content === 'string') {
     return content;
@@ -242,6 +264,7 @@ export async function generateStructured({
           },
         });
         rawText = response.text;
+        await logUsage('baca_foto_teks', model, response.usageMetadata?.promptTokenCount, response.usageMetadata?.candidatesTokenCount);
       }
 
       const latency_ms = Date.now() - start;

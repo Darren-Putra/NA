@@ -640,3 +640,103 @@ create policy stock_movements_add on public.stock_movements
   for insert to authenticated with check (user_id = auth.uid());
 
 notify pgrst, 'reload schema';
+
+-- ============================================================================
+-- 10. Penjualan dan barang keluar
+-- ============================================================================
+alter table public.stock_movements add column if not exists is_loss boolean not null default false;
+alter table public.stock_movements add column if not exists unit_cost numeric;
+
+-- p_reason kosong = terjual. Terisi = barang keluar tanpa uang (rusak, hilang, kedaluwarsa).
+create or replace function public.record_stock_out(p_product uuid, p_qty numeric, p_date date, p_reason text default null)
+returns void language plpgsql security invoker set search_path = public as $$
+declare prod products; v_log uuid; v_total numeric;
+begin
+  if p_qty <= 0 then raise exception 'Jumlah harus lebih dari 0'; end if;
+  select * into prod from products where id = p_product and owner_id = auth.uid() for update;
+  if not found then raise exception 'Produk tidak ditemukan'; end if;
+  if prod.stock < p_qty then raise exception 'Stok tidak cukup, tersisa %', prod.stock; end if;
+
+  if p_reason is null then
+    if coalesce(prod.default_price, 0) <= 0 then raise exception 'Harga jual produk belum diisi'; end if;
+    v_total := p_qty * prod.default_price;
+    insert into income_logs (date, total_amount, raw_text, created_by)
+      values (p_date, v_total, 'Dicatat lewat asisten', auth.uid()) returning id into v_log;
+    insert into income_items (income_log_id, product_id, raw_item_name, qty, unit_price, subtotal)
+      values (v_log, prod.id, prod.name, p_qty, prod.default_price, v_total);
+  end if;
+
+  update products set stock = stock - p_qty where id = prod.id;
+  insert into stock_movements (product_id, user_id, change_amount, stock_before, stock_after, reason_type, reference_id, note, is_loss, unit_cost)
+    values (prod.id, auth.uid(), -p_qty, prod.stock, prod.stock - p_qty,
+      case when p_reason is null then 'sale_deduction' else 'manual_adjustment' end,
+      v_log, coalesce(p_reason, 'Terjual (lewat asisten)'), p_reason is not null, prod.avg_cost);
+end $$;
+
+-- ============================================================================
+-- 11. Pemakaian token AI
+-- ============================================================================
+create table if not exists public.ai_usage (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  feature text not null,
+  model text not null,
+  prompt_tokens integer not null default 0,
+  completion_tokens integer not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table public.ai_usage enable row level security;
+drop policy if exists ai_usage_add on public.ai_usage;
+create policy ai_usage_add on public.ai_usage for insert to authenticated with check (user_id = auth.uid());
+
+-- Admin hanya menerima jumlah token, tanpa isi percakapan.
+create or replace function public.admin_token_usage(p_days int default 30)
+returns table (pengguna text, fitur text, model text, panggilan bigint, token_masuk bigint, token_keluar bigint)
+language sql security definer stable set search_path = public as $$
+  select coalesce(nullif(p.shop_name, ''), p.full_name, 'Pengguna'), u.feature, u.model,
+    count(*), sum(u.prompt_tokens), sum(u.completion_tokens)
+  from ai_usage u join profiles p on p.id = u.user_id
+  where public.is_admin() and u.created_at >= now() - make_interval(days => p_days)
+  group by u.user_id, p.shop_name, p.full_name, u.feature, u.model
+  order by sum(u.prompt_tokens + u.completion_tokens) desc;
+$$;
+
+notify pgrst, 'reload schema';
+
+- ============================================================================
+-- 12. Pengaturan aplikasi dan ringkasan admin
+-- ============================================================================
+create table if not exists public.app_settings (
+  id int primary key default 1 check (id = 1),
+  registration_open boolean not null default true,
+  agent_enabled boolean not null default true,
+  market_price_enabled boolean not null default true,
+  daily_message_limit int not null default 100,
+  max_agent_steps int not null default 8,
+  announcement text not null default '',
+  updated_at timestamptz not null default now()
+);
+insert into public.app_settings (id) values (1) on conflict (id) do nothing;
+alter table public.app_settings enable row level security;
+drop policy if exists app_settings_read on public.app_settings;
+create policy app_settings_read on public.app_settings for select to authenticated using (true);
+drop policy if exists app_settings_edit on public.app_settings;
+create policy app_settings_edit on public.app_settings for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- Hanya angka agregat, tanpa data usaha.
+create or replace function public.admin_overview() returns json
+language plpgsql security definer stable set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Khusus admin'; end if;
+  return json_build_object(
+    'akun', (select count(*) from profiles),
+    'aktif', (select count(*) from profiles where is_active),
+    'baru', (select count(*) from profiles where created_at >= now() - interval '7 days'),
+    'admin', (select count(*) from profiles where role = 'admin'),
+    'panggilan', (select count(*) from ai_usage where created_at >= now() - interval '1 day'),
+    'token', (select coalesce(sum(prompt_tokens + completion_tokens), 0) from ai_usage where created_at >= now() - interval '1 day'),
+    'gagal', (select count(*) from ai_logs where status = 'error' and created_at >= now() - interval '7 days'));
+end $$;
+
+notify pgrst, 'reload schema';
