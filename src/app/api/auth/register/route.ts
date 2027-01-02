@@ -1,3 +1,4 @@
+import { getSettings } from '@/lib/app-settings';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
 
   try {
     const admin = createAdminClient();
+    if (!(await getSettings(admin)).registration_open) {
+      return NextResponse.json({ error: 'Pendaftaran sedang ditutup.' }, { status: 403 });
+    }
     const { data: created, error } = await admin.auth.admin.createUser({
       email,
       password,

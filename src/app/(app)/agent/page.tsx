@@ -45,6 +45,9 @@ const STEP: Record<string, string> = {
   ajukan_hapus_harga_supplier: 'Menyusun penghapusan',
   ajukan_ubah_supplier: 'Menyusun perubahan supplier',
   analisis_keuangan: 'Menganalisis keuangan',
+  ajukan_pembelian_stok: 'Menyusun pembelian stok',
+  ajukan_penjualan: 'Menyusun catatan penjualan',
+  ajukan_stok_keluar: 'Menyusun barang keluar',
 };
 
 const STATUS: Record<Action['status'], { label: string; className: string }> = {

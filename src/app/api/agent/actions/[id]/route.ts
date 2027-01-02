@@ -15,6 +15,7 @@ const ALLOWED: Record<Table, string[]> = {
 };
 
 interface Payload {
+  out?: { product_id: string; qty: number; reason: string | null };
   purchase?: { product_id: string; supplier: string; qty: number; satuan_beli: string; isi_per_satuan: number; harga_per_satuan: number };
   table?: Table;
   target_id?: string;
@@ -38,6 +39,15 @@ async function execute(supabase: Client, userId: string, type: string, p: Payloa
     const digits = (p.contact ?? '').replace(/\D/g, '').replace(/^0/, '62');
     const phone = digits.length >= 10 ? digits : '';
     return { url: `https://wa.me/${phone}?text=${encodeURIComponent(p.message ?? '')}` };
+  }
+
+  if (type === 'jual_stok' || type === 'stok_keluar') {
+    const d = p.out!;
+    const { error } = await supabase.rpc('record_stock_out', {
+      p_product: d.product_id, p_qty: d.qty, p_date: today(), p_reason: d.reason,
+    });
+    if (error) throw new Error(error.message);
+    return { done: true };
   }
 
   if (type === 'beli_stok') {

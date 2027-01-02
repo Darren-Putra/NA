@@ -7,7 +7,7 @@ async function all<T>(query: (from: number) => PromiseLike<{ data: T[] | null; e
   const rows: T[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await query(from);
-    if (error || !data) throw new Error('Gagal membaca data kas. Sudah menjalankan cashflow.sql?');
+    if (error || !data) throw new Error('Gagal membaca data kas. Sudah menjalankan schema.sql?');
     rows.push(...data);
     if (data.length < 1000) return rows;
   }
@@ -76,6 +76,23 @@ export async function summarize(db: SupabaseClient, userId: string) {
   const biaya = sum(month.filter((r) => r.type === 'keluar' && !['belanja stok', 'ambilan pribadi'].includes(r.category.toLowerCase())));
   const labaKotor = omzet - tanpaModal - hpp;
 
+  const { data: losses, error: lossError } = await db.from('stock_movements')
+    .select('product_id, change_amount, unit_cost, note, created_at')
+    .eq('user_id', userId).eq('is_loss', true).gte('created_at', `${start}T00:00:00+07:00`)
+    .order('created_at', { ascending: false }).limit(200);
+  if (lossError) throw new Error('Gagal membaca barang keluar. Sudah menjalankan schema.sql?');
+  const barangKeluar = losses.map((l) => {
+    const jumlah = -Number(l.change_amount);
+    return {
+      tanggal: l.created_at as string,
+      nama: list.find((p) => p.id === l.product_id)?.name as string,
+      jumlah,
+      alasan: l.note as string,
+      kerugian: jumlah * Number(l.unit_cost ?? cost.get(l.product_id) ?? 0),
+    };
+  });
+  const kerugian = barangKeluar.reduce((s, l) => s + l.kerugian, 0);
+
   return {
     bulan: now.slice(0, 7),
     saldo_awal_bulan: net(upToNow.filter((r) => r.date < start || isOpening(r))),
@@ -87,7 +104,9 @@ export async function summarize(db: SupabaseClient, userId: string) {
     hpp,
     biaya_operasional: biaya,
     laba_kotor_perkiraan: labaKotor,
-    laba_bersih_perkiraan: labaKotor - biaya,
+    laba_bersih_perkiraan: labaKotor - biaya - kerugian,
+    kerugian_barang: kerugian,
+    barang_keluar: barangKeluar.slice(0, 10),
     penjualan_tanpa_modal: tanpaModal,
     penjualan_modal_perkiraan: diperkirakan,
     nilai_stok: list.reduce((s, p) => s + Math.max(Number(p.stock), 0) * (cost.get(p.id) ?? 0), 0),

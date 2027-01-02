@@ -31,27 +31,45 @@ async function Dashboard() {
           <Link href="/agent">Tanya asisten</Link>
         </div>
       </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Saldo awal bulan" value={formatRupiah(s.saldo_awal_bulan)} />
         <StatCard label="Kas masuk bulan ini" value={formatRupiah(s.kas_masuk)} tone="accent" />
         <StatCard label="Kas keluar bulan ini" value={formatRupiah(s.kas_keluar)} />
         <StatCard label="Arus kas bersih" value={formatRupiah(s.arus_kas_bersih)} tone={s.arus_kas_bersih < 0 ? 'warning' : 'default'} />
         <StatCard label="Saldo kas sekarang" value={formatRupiah(s.saldo_tercatat)} hint="Saldo awal + masuk - keluar" />
-        <StatCard label="Perkiraan laba kotor" value={formatRupiah(s.laba_kotor_perkiraan)} hint={`Omzet - modal barang terjual. Tanpa data modal: ${formatRupiah(s.penjualan_tanpa_modal)}`} />
-        <StatCard label="Perkiraan laba bersih" value={formatRupiah(s.laba_bersih_perkiraan)} hint="Laba kotor dikurangi biaya operasional" />
+        <StatCard
+          label="Perkiraan laba kotor"
+          value={formatRupiah(s.laba_kotor_perkiraan)}
+          hint={`Omzet - modal barang terjual. Tanpa data modal: ${formatRupiah(s.penjualan_tanpa_modal)}`}
+        />
+        <StatCard
+          label="Perkiraan laba bersih"
+          value={formatRupiah(s.laba_bersih_perkiraan)}
+          hint={`Sudah dikurangi biaya dan barang rusak/hilang ${formatRupiah(s.kerugian_barang)}`}
+        />
         <StatCard label="Nilai stok (modal)" value={formatRupiah(s.nilai_stok)} hint="Uang yang masih berbentuk barang" />
       </div>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Card eyebrow="Produk" title="Margin Terendah">
           {s.margin_produk.slice(0, 5).map((p) => (
-            <p key={p.nama} className="flex justify-between py-1 text-sm"><span>{p.nama}</span><strong>{p.margin_persen}%</strong></p>
+            <p key={p.nama} className="flex justify-between py-1 text-sm">
+              <span>{p.nama}</span>
+              <strong>{p.margin_persen}%</strong>
+            </p>
           ))}
         </Card>
         <Card eyebrow="Stok" title="Perlu Dibeli">
           {s.stok_menipis.length === 0 && <p className="text-sm text-muted">Stok masih aman.</p>}
-          {s.stok_menipis.slice(0, 5).map((t) => <p key={t} className="py-1 text-sm">{t}</p>)}
+          {s.stok_menipis.slice(0, 5).map((t) => (
+            <p key={t} className="py-1 text-sm">
+              {t}
+            </p>
+          ))}
         </Card>
       </div>
+
       <CashPanel rows={rows.slice(0, 30)} products={s.produk} date={today()} />
     </div>
   );

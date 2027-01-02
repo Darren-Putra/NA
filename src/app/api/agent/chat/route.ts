@@ -1,3 +1,4 @@
+import { getSettings } from '@/lib/app-settings';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
@@ -48,6 +49,14 @@ export async function POST(request: Request) {
   if (!parsed.success) return fail('Pesan kosong atau terlalu panjang.', 400);
   const { message } = parsed.data;
   const supabase = await createClient();
+
+  const settings = await getSettings(supabase);
+  if (!settings.agent_enabled) return fail('Asisten sedang dinonaktifkan oleh admin.', 503);
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+  const { count: today } = await supabase
+    .from('agent_messages').select('id', { count: 'exact', head: true })
+    .eq('owner_id', profile.id).eq('role', 'user').gte('created_at', `${day}T00:00:00+07:00`);
+  if ((today ?? 0) >= settings.daily_message_limit) return fail('Batas pesan hari ini sudah habis.', 429);
 
   const { count } = await supabase
     .from('agent_messages').select('id', { count: 'exact', head: true })

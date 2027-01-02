@@ -71,7 +71,8 @@ async function AdminAiLogsLoader() {
       items_extracted: Number(row.items_extracted ?? 0),
       items_edited: Number(row.items_edited ?? 0),
       latency_ms: Number(row.latency_ms ?? 0),
-      error_message: row.error_message,
+      // Pesan error bisa memuat potongan data toko, jadi tidak ditampilkan.
+      error_message: row.error_message ? 'Gagal diproses' : null,
     };
   });
 

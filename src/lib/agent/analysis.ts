@@ -1,3 +1,4 @@
+import { logUsage } from '@/lib/ai-usage';
 import { z } from 'zod';
 import { matchProduct } from '@/lib/matcher';
 import type { ToolContext } from './tools';
@@ -160,8 +161,10 @@ Jika angka tidak ada, data lama, atau wilayahnya berbeda, katakan terus terang. 
   });
   if (!res.ok) throw new Error(`Analis harga gagal (${res.status}).`);
 
+  const json = await res.json();
+  await logUsage('harga_pasar', process.env.AI_MODEL!, json.usage?.prompt_tokens, json.usage?.completion_tokens);
   return {
-    analisis: (await res.json()).choices?.[0]?.message?.content,
+    analisis: json.choices?.[0]?.message?.content,
     sumber: sumber.slice(0, 5),
     catatan: 'Hanya rekomendasi dari judul berita. Periksa sumbernya sebelum memutuskan.',
   };
