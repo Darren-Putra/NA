@@ -781,7 +781,7 @@ export function MasterDataClient({
                       <th className="py-2.5 pr-4">Produk</th>
                       <th className="py-2.5 pr-4">Jenis Mutasi</th>
                       <th className="py-2.5 pr-4">Perubahan</th>
-                      <th className="py-2.5 pr-4">Stok Sebelum â†’ Sesudah</th>
+                      <th className="py-2.5 pr-4">Stok Sebelum → Sesudah</th>
                       <th className="py-2.5">Keterangan</th>
                     </tr>
                   </thead>
@@ -812,7 +812,7 @@ export function MasterDataClient({
                             {m.product_unit || 'pcs'}
                           </td>
                           <td className="py-3 pr-4 whitespace-nowrap text-[#3F433A] tabular-nums">
-                            {m.stock_before} â†’{' '}
+                            {m.stock_before} →{' '}
                             <strong className="text-[#1A1C18]">{m.stock_after}</strong>{' '}
                             {m.product_unit || 'pcs'}
                           </td>
